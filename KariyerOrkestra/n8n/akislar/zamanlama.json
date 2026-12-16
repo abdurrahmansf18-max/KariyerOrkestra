@@ -1,0 +1,62 @@
+{
+  "id": "KariyerAkis00003",
+  "name": "zamanlama",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6dec0717-13f4-4f31-9dca-be4f72ac9b91",
+      "name": "Saat",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "id": "44f987d5-f8c6-48a8-b2bb-d522c5eb7f94",
+      "name": "Orkestra",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://orkestrator:8080/n8n/zamanlama",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "position": [
+        280,
+        0
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "Saat": {
+      "main": [
+        [
+          {
+            "node": "Orkestra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "KariyerAkis00005"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "KariyerAkis00002",
+  "name": "paket-hazirlama",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a9075d59-e229-4b66-9324-fe1a9a0f9b31",
+      "name": "İş al",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "paket-hazirlama",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 2,
+      "webhookId": "f4bc6611-fd61-44da-a992-0226c505e004"
+    },
+    {
+      "id": "c10fd27a-0894-44c1-b688-6f5328551e22",
+      "name": "Orkestra",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "=http://orkestrator:8080/n8n/paket-hazirlama/{{$json.body.bilet}}",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "position": [
+        280,
+        0
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "İş al": {
+      "main": [
+        [
+          {
+            "node": "Orkestra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "KariyerAkis00005"
+  }
+}

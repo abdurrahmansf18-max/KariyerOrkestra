@@ -1,0 +1,58 @@
+{
+  "id": "KariyerAkis00001",
+  "name": "ilan-kesfi",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c6f3e379-cde7-4ccb-b8fe-65530084ca11",
+      "name": "İş al",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ilan-kesfi",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 2,
+      "webhookId": "50d150d1-3883-49ba-a33e-ffbe8802f229"
+    },
+    {
+      "id": "11fddebf-b52a-45da-94b3-137d0197f44b",
+      "name": "Orkestra",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "=http://orkestrator:8080/n8n/ilan-kesfi/{{$json.body.bilet}}",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "position": [
+        280,
+        0
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "İş al": {
+      "main": [
+        [
+          {
+            "node": "Orkestra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "KariyerAkis00005"
+  }
+}

@@ -31,6 +31,10 @@ if __name__=="__main__":
               metin="International students are eligible.")
     calis("tek-ilan-hazirla",ilan=ilan)
     calis("kesif-ve-hazirlama",ilanlar=[dict(ilan,url="https://example.org/2")],dreamwork=False)
+    for job in api("/calistirmalar"):
+        if job["tur"] in ("kesif-ve-hazirlama","tek-ilan-hazirla") and job["durum"]=="tamamlandi":
+            events = c.get("/calistirmalar/"+job["id"]+"/olaylar").text
+            assert "ilan-kesfi tamamlandı" in events and "paket-hazirlama tamamlandı" in events
     rows=api("/onay")
     assert len(rows)==2 and all(x["durum"]=="bekliyor" for x in rows)
     id=rows[0]["id"]

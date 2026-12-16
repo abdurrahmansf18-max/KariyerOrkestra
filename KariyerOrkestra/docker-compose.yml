@@ -3,3 +3,4 @@ include:
   - araclar/ilan-servisi/compose.yml
   - araclar/cv-profil/compose.yml
   - orkestrator/compose.yml
+  - n8n/compose.yml

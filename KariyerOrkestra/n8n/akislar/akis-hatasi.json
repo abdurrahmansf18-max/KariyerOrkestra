@@ -1,0 +1,51 @@
+{
+  "id": "KariyerAkis00005",
+  "name": "akis-hatasi",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6aae920a-119a-45a4-9f4a-de3799c73c3f",
+      "name": "Hata",
+      "type": "n8n-nodes-base.errorTrigger",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "id": "0d0ee2a4-e387-4a95-9ef8-8ade8e7359c7",
+      "name": "Orkestra",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://orkestrator:8080/n8n/hata",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "position": [
+        280,
+        0
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "Hata": {
+      "main": [
+        [
+          {
+            "node": "Orkestra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

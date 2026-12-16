@@ -1,0 +1,62 @@
+{
+  "id": "KariyerAkis00004",
+  "name": "saglik-kontrolu",
+  "active": false,
+  "nodes": [
+    {
+      "id": "eedaf3d9-4f04-4d66-b245-111d2433ccfe",
+      "name": "Saat",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "id": "4d88e0ad-acb6-4dfb-a34a-1e6d32fd7d18",
+      "name": "Orkestra",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "http://orkestrator:8080/saglik",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "position": [
+        280,
+        0
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "Saat": {
+      "main": [
+        [
+          {
+            "node": "Orkestra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "KariyerAkis00005"
+  }
+}

@@ -168,3 +168,25 @@ def oku(id:str):
 @app.post("/sohbetler/{id}/mesajlar")
 async def mesaj(id:str,data:dict):
     return await sohbet.konus(id,data["metin"])
+
+
+@app.post("/n8n/{tur}/{bilet}")
+async def kopru(tur:str,bilet:str):
+    from .kopru import isle
+    return await isle(tur,bilet)
+
+
+@app.post("/n8n/zamanlama")
+async def zamanlama():
+    if ayarlar()["zamanlama"]:
+        return await basla({"tur":"kesif-ve-hazirlama"})
+    return {"durum":"kapali"}
+
+
+@app.post("/n8n/hata")
+async def akis_hatasi():
+    from .olaylar import olay
+    for id in list(kuyruk.isler):
+        if getir(id)["durum"]=="calisiyor":
+            olay(id,"uyari","n8n akış hatası")
+    return {"durum":"ok"}

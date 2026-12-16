@@ -9,6 +9,7 @@ from ortak import json_oku, SEMA
 from saglayicilar import taban
 from saglayicilar.yoneticisi import sec
 from .hafiza import ROOT, H, ORNEK, RUN, ONAY, paket_ekle, yaz
+from .kopru import cagir
 from .olaylar import karar, olay, durum
 
 CV = "http://cv-profil:8080"
@@ -103,9 +104,13 @@ class Motor:
         dil = self.t["cv_dili"]
         en = dil=="ingilizce" or (dil=="ilana_gore_otomatik" and " intern" in a["baslik"].lower())
         req = dict(kayitlar=ids, profil_surumu=p["profil_surumu"], sablon=self.t["sablon"], dil="en" if en else "tr")
-        doc = await self.arac("pdf", CV+"/derle", req)
-        paket_ekle(dict(id=f"{self.id}-{i}", ilan=a, uygunluk=notu, profil_surumu=p["profil_surumu"],
-                        kayitlar=ids, metin=metin, durum="bekliyor", pdf=doc["pdf"], sha256=doc["sha256"]))
+        async def hazirla():
+            doc = await http(CV+"/derle", req)
+            paket_ekle(dict(id=f"{self.id}-{i}", ilan=a, uygunluk=notu, profil_surumu=p["profil_surumu"],
+                            kayitlar=ids, metin=metin, durum="bekliyor", pdf=doc["pdf"], sha256=doc["sha256"]))
+            return {"durum":"bekliyor"}
+        await self.adim("paket-hazirlama", lambda: cagir(self.id,"paket-hazirlama",hazirla,http))
+
 
     async def yurut(self, data):
         tur = data["tur"]
@@ -153,7 +158,9 @@ class Motor:
         req = dict(tercihler=self.t, ilanlar=[data["ilan"]] if tek else data.get("ilanlar", []),
                    haric=[] if tek else [x["ilan"]["id"] for x in liste],
                    dreamwork=data.get("dreamwork",True), lever=data.get("lever",[]))
-        sonuc = await self.arac("ilan-kesfi", ILAN+("/elle" if tek else "/kesif"), req)
+        async def kesif():
+            return await http(ILAN+("/elle" if tek else "/kesif"), req)
+        sonuc = await self.adim("ilan-kesfi", lambda: cagir(self.id,"ilan-kesfi",kesif,http))
         for mesaj in sonuc["durumlar"]:
             olay(self.id, "uyari", mesaj)
         rows = sonuc["sonuclar"]
