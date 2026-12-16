@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kariyer Orkestra V2 (Kariyer Ajansı) — 3B Sistem Mimarisi</title>
+<style>
+:root{
+  --bg:#03040c;
+  --panel:#0d1330;
+  --panel2:#10183d;
+  --line:#26305e;
+  --text:#e8ebf8;
+  --muted:#9aa3c7;
+  --c-ork:#3b82f6;
+  --c-aj:#8b5cf6;
+  --c-mcp:#0ea5e9;
+  --c-guv:#e11d48;
+  --c-ver:#10b981;
+  --c-aki:#f59e0b;
+  --c-ext:#0ea5e9;
+  --c-sin:#cbd5e1;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 22% 18%, rgba(59,130,246,.13), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 82% 80%, rgba(139,92,246,.12), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 62% 28%, rgba(20,184,166,.08), transparent 62%),
+    var(--bg);
+  color:var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:14px; line-height:1.45;
+  user-select:none;
+}
+
+/* Üst çubuk */
+header{
+  position:relative; z-index:40;
+  display:flex; align-items:center; gap:12px;
+  padding:9px 14px;
+  background:rgba(13,19,48,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.baslik{min-width:0; flex:0 1 auto}
+.baslik h1{margin:0; font-size:15px; font-weight:700; letter-spacing:.2px; white-space:nowrap}
+.baslik .alt{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+nav#sekmeler{
+  display:flex; gap:5px; flex:1 1 auto;
+  overflow-x:auto; scrollbar-width:none; padding:2px 0;
+}
+nav#sekmeler::-webkit-scrollbar{display:none}
+.sekme{
+  appearance:none; border:1px solid var(--line);
+  background:rgba(16,24,61,.78); color:var(--muted);
+  padding:6px 10px; border-radius:8px; cursor:pointer;
+  font-size:12px; font-weight:600; white-space:nowrap;
+  transition:border-color .18s, color .18s, background .18s, box-shadow .18s;
+}
+.sekme:hover{color:var(--text); border-color:#4b5da8}
+.sekme.aktif{
+  color:#fff; background:rgba(59,130,246,.22);
+  border-color:var(--c-ork);
+  box-shadow:0 0 14px rgba(59,130,246,.28);
+}
+#panelBtn{
+  appearance:none; flex:0 0 auto;
+  border:1px solid var(--line); background:var(--panel2); color:var(--text);
+  padding:6px 11px; border-radius:8px; cursor:pointer;
+  font-size:12px; font-weight:600; white-space:nowrap;
+}
+#panelBtn:hover{border-color:#5b73c9}
+
+/* Ana düzen */
+main#ana{
+  position:relative;
+  height:calc(100vh - 54px);
+  display:grid;
+  grid-template-columns:1fr 370px;
+  transition:grid-template-columns .24s ease;
+}
+main#ana.panel-kapali{grid-template-columns:1fr 0px}
+main#ana.panel-kapali aside{opacity:0; pointer-events:none; border-left-width:0}
+
+/* 3B Sahne */
+#viewport{
+  position:relative; overflow:hidden;
+  perspective:2600px; perspective-origin:50% 42%;
+  cursor:grab;
+}
+#viewport.surukle{cursor:grabbing}
+canvas#yildizlar, canvas#iz{
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+canvas#yildizlar{z-index:1}
+canvas#iz{z-index:18}
+
+#world{
+  position:absolute; left:50%; top:50%;
+  width:3400px; height:2800px;
+  margin-left:-1700px; margin-top:-1400px;
+  transform-style:preserve-3d;
+  transform:
+    translateY(var(--lift, 0px))
+    scale(var(--zoom, 0.27))
+    rotateX(var(--rx, 50deg))
+    rotateZ(var(--rz, -22deg))
+    translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 0px));
+  z-index:5;
+  will-change:transform;
+}
+
+/* Sınır halkası */
+.sinir{
+  position:absolute;
+  border-radius:50%;
+  border:3px dashed rgba(203,213,225,.35);
+  background:radial-gradient(circle, rgba(59,130,246,.045) 0%, rgba(16,24,61,.08) 70%, rgba(203,213,225,.04) 100%);
+  box-shadow:inset 0 0 110px rgba(59,130,246,.09), 0 0 60px rgba(14,165,233,.08);
+  transform-style:preserve-3d;
+  pointer-events:none;
+}
+
+/* Bölge diskleri ve yörüngeler */
+.bolge{
+  position:absolute; border-radius:50%;
+  transform-style:preserve-3d; pointer-events:none;
+}
+.bolge .disk{
+  position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle at 42% 38%, color-mix(in srgb, var(--rc) 24%, transparent), color-mix(in srgb, var(--rc) 7%, transparent) 66%, transparent 74%);
+  border:2px solid color-mix(in srgb, var(--rc) 48%, transparent);
+  box-shadow:0 0 55px color-mix(in srgb, var(--rc) 20%, transparent);
+}
+.yorunge{
+  position:absolute; inset:-18px; border-radius:50%;
+  border:2px dashed color-mix(in srgb, var(--rc) 44%, transparent);
+  animation:don 54s linear infinite;
+}
+.yorunge.ters{
+  inset:-34px;
+  border:1.5px dotted color-mix(in srgb, var(--rc) 28%, transparent);
+  animation:donTers 76s linear infinite;
+}
+@keyframes don{from{transform:rotateZ(0deg)}to{transform:rotateZ(360deg)}}
+@keyframes donTers{from{transform:rotateZ(360deg)}to{transform:rotateZ(0deg)}}
+
+/* 3B uzay tozu */
+.toz{
+  position:absolute; width:7px; height:7px; border-radius:50%;
+  background:rgba(203,213,225,.42);
+  box-shadow:0 0 10px rgba(147,197,253,.6);
+  pointer-events:none;
+}
+
+/* 3B Prizmalar (box) */
+.kutu{
+  position:absolute; transform-style:preserve-3d;
+  cursor:pointer; transition:filter .18s;
+}
+.kutu .yuz{
+  position:absolute; left:0; top:0;
+  border:1.5px solid color-mix(in srgb, var(--kc) 72%, #fff 15%);
+  backface-visibility:visible;
+}
+.kutu .top{
+  width:var(--w); height:var(--h);
+  transform:translateZ(var(--d));
+  background:linear-gradient(140deg, color-mix(in srgb, var(--kc) 54%, #141c44), color-mix(in srgb, var(--kc) 26%, #0b112c));
+  box-shadow:inset 0 0 22px color-mix(in srgb, var(--kc) 38%, transparent);
+  border-radius:8px;
+}
+.kutu .fr{
+  width:var(--w); height:var(--d);
+  top:var(--h); transform-origin:top center;
+  transform:rotateX(-90deg);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--kc) 42%, #0d1538), color-mix(in srgb, var(--kc) 18%, #070c22));
+}
+.kutu .bk{
+  width:var(--w); height:var(--d);
+  top:0; transform-origin:top center;
+  transform:rotateX(-90deg);
+  background:color-mix(in srgb, var(--kc) 22%, #070c22);
+}
+.kutu .lf{
+  width:var(--d); height:var(--h);
+  left:0; transform-origin:left center;
+  transform:rotateY(90deg);
+  background:color-mix(in srgb, var(--kc) 28%, #09102b);
+}
+.kutu .rt{
+  width:var(--d); height:var(--h);
+  left:var(--w); transform-origin:left center;
+  transform:rotateY(90deg);
+  background:color-mix(in srgb, var(--kc) 36%, #0c1434);
+}
+.kutu.slab{pointer-events:none}
+.kutu.slab .top{
+  background:color-mix(in srgb, var(--kc) 14%, rgba(13,19,48,.62));
+  border-style:solid; border-color:color-mix(in srgb, var(--kc) 46%, transparent);
+  box-shadow:none;
+}
+.kutu.slab .fr,.kutu.slab .bk,.kutu.slab .lf,.kutu.slab .rt{
+  background:color-mix(in srgb, var(--kc) 18%, rgba(8,12,30,.72));
+  border-color:color-mix(in srgb, var(--kc) 35%, transparent);
+}
+.kutu.disc .top{border-radius:50%}
+.kutu.disc .fr,.kutu.disc .bk,.kutu.disc .lf,.kutu.disc .rt{display:none}
+.kutu.ghost .top{
+  background:rgba(148,163,184,.08);
+  border:2px dashed rgba(203,213,225,.55);
+  box-shadow:none;
+}
+.kutu.ghost .fr,.kutu.ghost .bk,.kutu.ghost .lf,.kutu.ghost .rt{
+  background:rgba(148,163,184,.05);
+  border:1.5px dashed rgba(203,213,225,.32);
+}
+.kutu.yildiz .top{
+  box-shadow:inset 0 0 28px color-mix(in srgb, var(--kc) 75%, #fff 20%), 0 0 38px color-mix(in srgb, var(--kc) 60%, transparent);
+}
+.kutu.vurgulu .top, .kutu.secili .top{
+  border-color:#fff;
+  box-shadow:inset 0 0 30px color-mix(in srgb, var(--kc) 78%, #fff 25%), 0 0 42px color-mix(in srgb, var(--kc) 75%, transparent);
+}
+.kutu.soluk{opacity:.24}
+
+/* 3B Akış çizgileri */
+.cizgi{
+  position:absolute; height:4px; transform-origin:0 50%;
+  pointer-events:none; transform-style:preserve-3d;
+}
+.cizgi .serit{
+  position:absolute; inset:0;
+  background-size:28px 4px;
+  border-radius:2px;
+}
+.cizgi .serit.dik{transform:rotateX(90deg)}
+.cizgi.akX .serit{
+  background-image:repeating-linear-gradient(90deg, rgba(59,130,246,.9) 0 12px, transparent 12px 24px);
+  animation:ak 1.4s linear infinite;
+}
+.cizgi.akK .serit{
+  background-image:repeating-linear-gradient(90deg, rgba(225,29,72,.92) 0 10px, transparent 10px 22px);
+  animation:ak 1.1s linear infinite;
+}
+.cizgi.akU .serit{
+  background-image:repeating-linear-gradient(90deg, rgba(14,165,233,.78) 0 10px, transparent 10px 26px);
+  animation:ak 2.1s linear infinite;
+}
+.cizgi.akV .serit{
+  background-image:repeating-linear-gradient(90deg, rgba(16,185,129,.88) 0 12px, transparent 12px 24px);
+  animation:ak 1.5s linear infinite;
+}
+@keyframes ak{from{background-position:0 0}to{background-position:28px 0}}
+
+/* 3B bağlantı noktası (anchor) */
+.nokta{
+  position:absolute; width:2px; height:2px; pointer-events:none;
+}
+
+/* İzdüşürülmüş etiketler ve gezegenler */
+#labels{position:absolute; inset:0; z-index:20; pointer-events:none; overflow:hidden}
+.etiket{
+  position:absolute; transform:translate(-50%, -100%);
+  padding:3px 8px; border-radius:7px;
+  background:rgba(11,16,42,.86);
+  border:1px solid rgba(148,163,184,.34);
+  color:var(--text); font-size:11.5px; font-weight:600;
+  white-space:nowrap; pointer-events:auto; cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.45);
+  transition:opacity .18s, transform .15s, border-color .15s;
+}
+.etiket:hover{border-color:#fff; z-index:30}
+.etiket.bolge-et{
+  padding:5px 12px; font-size:12.5px; font-weight:700;
+  background:rgba(13,19,48,.92);
+  border-width:1.5px;
+  letter-spacing:.2px;
+}
+.etiket.sinir-et{
+  font-size:11px; color:#cbd5e1;
+  background:rgba(15,23,42,.75);
+  border-style:dashed; pointer-events:none;
+}
+.etiket.kopru-et{
+  font-size:10.5px; color:#cbd5e1; padding:2px 7px;
+  background:rgba(11,16,42,.76); border-color:rgba(148,163,184,.25);
+  pointer-events:none;
+}
+.etiket.secili{
+  border-color:#fff !important;
+  box-shadow:0 0 22px rgba(255,255,255,.35);
+  z-index:35;
+}
+.etiket.gizli{opacity:0; pointer-events:none}
+
+/* Gezegen küreleri */
+.gezegen{
+  position:absolute; transform:translate(-50%, -50%);
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  pointer-events:auto; cursor:pointer;
+  transition:opacity .18s, transform .18s;
+}
+.gezegen.gizli{opacity:0; pointer-events:none}
+.gezegen .kure{
+  position:relative; width:44px; height:44px; border-radius:50%;
+  background:radial-gradient(circle at 30% 28%, #fff 0%, var(--gc) 36%, color-mix(in srgb, var(--gc) 42%, #050817) 82%, #03040c 100%);
+  box-shadow:0 0 24px color-mix(in srgb, var(--gc) 62%, transparent), inset -8px -8px 14px rgba(0,0,0,.55);
+}
+.gezegen .halka{
+  position:absolute; left:50%; top:50%;
+  width:68px; height:22px; margin:-11px 0 0 -34px;
+  border-radius:50%;
+  border:2px solid color-mix(in srgb, var(--gc) 65%, #fff 15%);
+  transform:rotate(-18deg);
+  pointer-events:none;
+}
+.gezegen .gad{
+  padding:2px 8px; border-radius:6px;
+  background:rgba(11,16,42,.88);
+  border:1px solid color-mix(in srgb, var(--gc) 58%, transparent);
+  font-size:11px; font-weight:700; white-space:nowrap;
+}
+.gezegen.secili .kure{box-shadow:0 0 34px #fff, 0 0 42px var(--gc)}
+
+/* Yüzer hızlı kart (panel kapalıyken) */
+#hizliKart{
+  position:absolute; right:14px; top:14px; z-index:32;
+  width:320px; max-width:calc(100% - 28px);
+  padding:13px 14px; border-radius:12px;
+  background:rgba(13,19,48,.92); backdrop-filter:blur(14px);
+  border:1px solid #3c4d94;
+  box-shadow:0 16px 42px rgba(0,0,0,.55);
+  display:none; user-select:text;
+}
+#hizliKart.acik{display:block}
+#hizliKart .hk-ust{display:flex; justify-content:space-between; align-items:flex-start; gap:8px}
+#hizliKart h3{margin:0; font-size:14px}
+#hizliKart .hk-kapat{
+  appearance:none; border:0; background:transparent; color:var(--muted);
+  font-size:18px; line-height:1; cursor:pointer; padding:0 4px;
+}
+#hizliKart .hk-kapat:hover{color:#fff}
+#hizliKart .hk-ne{margin:7px 0 9px; font-size:12.5px; color:#d7ddf3}
+#hizliKart .hk-alt{display:flex; gap:8px; margin-top:10px}
+#hizliKart .hk-btn{
+  appearance:none; flex:1; border:1px solid var(--c-ork);
+  background:rgba(59,130,246,.22); color:#fff;
+  padding:6px 10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600;
+}
+#hizliKart .hk-btn:hover{background:rgba(59,130,246,.36)}
+
+/* Alt ipucu & araçlar */
+.hint{
+  position:absolute; left:14px; bottom:12px; z-index:25;
+  padding:6px 11px; border-radius:8px;
+  background:rgba(13,19,48,.78); border:1px solid var(--line);
+  font-size:11.5px; color:var(--muted);
+}
+.araclar{
+  position:absolute; right:14px; bottom:12px; z-index:25;
+  display:flex; gap:6px;
+}
+.arac-btn{
+  appearance:none; border:1px solid var(--line);
+  background:rgba(13,19,48,.85); color:var(--text);
+  padding:6px 11px; border-radius:8px; cursor:pointer;
+  font-size:11.5px; font-weight:600;
+}
+.arac-btn:hover{border-color:#5b73c9}
+.arac-btn.aktif{background:rgba(245,158,11,.22); border-color:var(--c-aki); color:#fde68a}
+
+/* Akış oynatma şeridi */
+#oyunBari{
+  position:absolute; left:50%; top:14px; transform:translateX(-50%); z-index:30;
+  display:none; align-items:center; gap:10px;
+  max-width:calc(100% - 28px);
+  padding:8px 13px; border-radius:10px;
+  background:rgba(13,19,48,.92); backdrop-filter:blur(12px);
+  border:1px solid var(--c-aki);
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+}
+#oyunBari.acik{display:flex}
+#oyunBari .adim-say{
+  font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px;
+  background:rgba(245,158,11,.2); color:#fde68a; white-space:nowrap;
+}
+#oyunBari .adim-metin{font-size:12.5px; color:#f8fafc}
+#oyunBari button{
+  appearance:none; border:1px solid var(--line); background:var(--panel2);
+  color:var(--text); border-radius:7px; padding:4px 9px; cursor:pointer; font-size:11.5px; font-weight:600;
+}
+
+/* Sağ bilgi paneli */
+aside#panel{
+  background:var(--panel);
+  border-left:1px solid var(--line);
+  overflow-y:auto; padding:15px 15px 22px;
+  user-select:text;
+  transition:opacity .2s;
+}
+.rozet{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:2px 8px; border-radius:999px;
+  font-size:11px; font-weight:700; letter-spacing:.2px;
+  background:rgba(59,130,246,.16); color:#bfdbfe;
+  border:1px solid rgba(59,130,246,.35);
+}
+.panel-h2{margin:8px 0 6px; font-size:17px; line-height:1.3}
+.panel-p{margin:0 0 12px; color:#d5dcf3; font-size:13px}
+
+.kv{display:grid; gap:7px; margin:10px 0 13px}
+.kv-satir{
+  background:var(--panel2); border:1px solid var(--line);
+  border-radius:9px; padding:8px 10px;
+}
+.kv-k{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.3px}
+.kv-v{font-size:12.5px; color:var(--text); margin-top:2px}
+
+.bolum-bas{
+  margin:14px 0 7px; font-size:11.5px; font-weight:700;
+  color:var(--muted); text-transform:uppercase; letter-spacing:.5px;
+}
+.cipler{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+.cip{
+  appearance:none; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text);
+  padding:5px 9px; border-radius:8px; cursor:pointer;
+  font-size:12px; font-weight:600;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.cip:hover{border-color:#6880d8; background:#162052}
+.cip .nok{width:8px; height:8px; border-radius:50%; display:inline-block}
+
+.oge-liste{display:grid; gap:6px; margin:8px 0 12px}
+.oge{
+  width:100%; text-align:left;
+  appearance:none; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text);
+  padding:8px 10px; border-radius:9px; cursor:pointer;
+  display:flex; align-items:flex-start; gap:9px;
+}
+.oge:hover{border-color:#5a70c5; background:#151f4d}
+.oge .dot{width:10px; height:10px; border-radius:50%; margin-top:4px; flex:0 0 auto}
+.oge strong{display:block; font-size:12.5px}
+.oge span{display:block; font-size:11.5px; color:var(--muted); margin-top:1px}
+
+.oynat-btn{
+  width:100%; margin:6px 0; text-align:left;
+  appearance:none; border:1px solid rgba(245,158,11,.5);
+  background:rgba(245,158,11,.13); color:#fef3c7;
+  padding:9px 11px; border-radius:9px; cursor:pointer;
+  font-size:12.5px; font-weight:700;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.oynat-btn:hover{background:rgba(245,158,11,.24)}
+.oynat-btn small{font-weight:500; color:#fcd34d; font-size:11px}
+
+details.detay, details.lejant-kutu{
+  margin-top:12px; border:1px solid var(--line);
+  background:rgba(16,24,61,.55); border-radius:9px; padding:8px 10px;
+}
+details summary{
+  cursor:pointer; font-size:12px; font-weight:700; color:#b8c4ea;
+  list-style:none; display:flex; align-items:center; justify-content:space-between;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▸"; color:var(--muted)}
+details[open] summary::after{content:"▾"}
+details .ic-detay{margin-top:8px; display:grid; gap:6px; font-size:12px; color:#cbd5e1}
+details code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:11px; background:rgba(3,4,12,.65); padding:1px 5px; border-radius:4px;
+  color:#93c5fd;
+}
+
+.lejant-satir{display:flex; align-items:center; gap:8px; font-size:11.5px; color:#cbd5e1}
+.lejant-renk{width:12px; height:12px; border-radius:3px; flex:0 0 auto}
+.lejant-cizgi{width:24px; height:0; border-top:3px dashed #3b82f6; flex:0 0 auto}
+
+.durum-kart{
+  padding:9px 10px; border-radius:9px; margin-bottom:8px;
+  background:var(--panel2); border:1px solid var(--line);
+}
+.durum-kart.iyi{border-left:3px solid var(--c-ver)}
+.durum-kart.uyari{border-left:3px solid var(--c-guv)}
+.durum-kart.karar{border-left:3px solid var(--c-aki)}
+.durum-kart h4{margin:0 0 4px; font-size:12.5px}
+.durum-kart ul{margin:4px 0 0; padding-left:16px; font-size:12px; color:#cbd5e1}
+.durum-kart li{margin:3px 0}
+
+@media (max-width:1000px){
+  html,body{overflow:auto}
+  header{flex-wrap:wrap}
+  main#ana{
+    height:auto; min-height:calc(100vh - 54px);
+    grid-template-columns:1fr !important;
+  }
+  main#ana.panel-kapali aside{display:none}
+  #viewport{height:62vh; min-height:420px}
+  aside#panel{border-left:0; border-top:1px solid var(--line); overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="baslik">
+    <h1>Kariyer Orkestra V2 · Kariyer Ajansı</h1>
+    <div class="alt">6 bölge · 5 Docker konteyneri · 3 gerçek abonelik sağlayıcısı · 2026-12-17 · feat/kariyer-ajansi-v2</div>
+  </div>
+  <nav id="sekmeler" aria-label="Mimari sekmeleri"></nav>
+  <button id="panelBtn" type="button">Paneli gizle ▸</button>
+</header>
+
+<main id="ana">
+  <section id="viewport" aria-label="3B sistem evreni">
+    <canvas id="yildizlar"></canvas>
+    <div id="world"></div>
+    <canvas id="iz"></canvas>
+    <div id="labels"></div>
+
+    <div id="oyunBari">
+      <span class="adim-say" id="oyunSay">1 / 8</span>
+      <span class="adim-metin" id="oyunMetin"></span>
+      <button id="oyunDur" type="button">Durdur</button>
+    </div>
+
+    <div id="hizliKart">
+      <div class="hk-ust">
+        <h3 id="hkBaslik"></h3>
+        <button class="hk-kapat" id="hkKapat" type="button" aria-label="Kapat">×</button>
+      </div>
+      <div class="hk-ne" id="hkNe"></div>
+      <div id="hkKv"></div>
+      <div class="hk-alt">
+        <button class="hk-btn" id="hkPanelAc" type="button">Yan paneli aç</button>
+      </div>
+    </div>
+
+    <div class="hint">Sürükle: döndür · Shift+sürükle: kaydır · Tekerlek: yakınlaştır · Tıkla: özet bilgi</div>
+    <div class="araclar">
+      <button class="arac-btn" id="donBtn" type="button">↻ Döndür</button>
+      <button class="arac-btn" id="sifirlaBtn" type="button">Görünümü sıfırla</button>
+    </div>
+  </section>
+
+  <aside id="panel" aria-label="Bilgi paneli"></aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 3400, H = 2800;
+  const MERKEZ = [1700, 1400];
+
+  const world = document.getElementById('world');
+  const viewport = document.getElementById('viewport');
+  const labelsEl = document.getElementById('labels');
+  const panelEl = document.getElementById('panel');
+  const sekmelerEl = document.getElementById('sekmeler');
+  const anaEl = document.getElementById('ana');
+  const panelBtn = document.getElementById('panelBtn');
+  const yildizCanvas = document.getElementById('yildizlar');
+  const izCanvas = document.getElementById('iz');
+  const yCtx = yildizCanvas.getContext('2d');
+  const iCtx = izCanvas.getContext('2d');
+
+  const oyunBari = document.getElementById('oyunBari');
+  const oyunSay = document.getElementById('oyunSay');
+  const oyunMetin = document.getElementById('oyunMetin');
+  const oyunDur = document.getElementById('oyunDur');
+
+  const hizliKart = document.getElementById('hizliKart');
+  const hkBaslik = document.getElementById('hkBaslik');
+  const hkNe = document.getElementById('hkNe');
+  const hkKv = document.getElementById('hkKv');
+  const hkKapat = document.getElementById('hkKapat');
+  const hkPanelAc = document.getElementById('hkPanelAc');
+  const donBtn = document.getElementById('donBtn');
+  const sifirlaBtn = document.getElementById('sifirlaBtn');
+
+  const pos = {};
+  const kutular = {};
+  const etiketler = [];
+  const gezegenler = {};
+
+  const KAM = {
+    hepsi:    { fx: 1700, fy: 1400, fz: 0,   zoom: 0.27, rx: 50, rz: -22, lift: 10 },
+    orkestra: { fx: 1700, fy: 1400, fz: 30,  zoom: 0.68, rx: 46, rz: -14, lift: 20 },
+    panel:    { fx: 990,  fy: 920,  fz: 90,  zoom: 0.66, rx: 48, rz: -18, lift: 25 },
+    ajans:    { fx: 2410, fy: 920,  fz: 70,  zoom: 0.66, rx: 48, rz: 18,  lift: 25 },
+    n8n:      { fx: 2390, fy: 1890, fz: 50,  zoom: 0.68, rx: 48, rz: 16,  lift: 25 },
+    araclar:  { fx: 1010, fy: 1890, fz: -10, zoom: 0.68, rx: 48, rz: -16, lift: 25 },
+    akislar:  { fx: 1700, fy: 2240, fz: 120, zoom: 0.72, rx: 44, rz: 0,   lift: 30 }
+  };
+
+  const kam = { ...KAM.hepsi };
+  let hedef = null;
+  let odak = 'hepsi';
+  let aktifSekme = 'hepsi';
+  let secili = null;
+  let donuyor = false;
+  let oyun = null;
+
+  function sinirCiz() {
+    const R = 1330;
+    const el = document.createElement('div');
+    el.className = 'sinir';
+    el.style.width = (R * 2) + 'px';
+    el.style.height = (R * 2) + 'px';
+    el.style.left = (MERKEZ[0] - R) + 'px';
+    el.style.top = (MERKEZ[1] - R) + 'px';
+    el.style.transform = 'translateZ(-130px)';
+    world.appendChild(el);
+    wEtiket('sinir_ust', 'DOCKER COMPOSE SINIRI · kariyer-ajansi-v2 (5 İzole Konteyner · Host Kurulumu Yok)', MERKEZ[0], MERKEZ[1] - R + 34, -120, 'sinir-et', 1, 'hepsi');
+  }
+
+  function tozUret() {
+    let seed = 4219;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 65; i++) {
+      const el = document.createElement('div');
+      el.className = 'toz';
+      el.style.left = Math.round(rnd() * W) + 'px';
+      el.style.top = Math.round(rnd() * H) + 'px';
+      el.style.transform = `translateZ(${Math.round((rnd() - 0.5) * 420)}px)`;
+      el.style.opacity = (0.18 + rnd() * 0.45).toFixed(2);
+      world.appendChild(el);
+    }
+  }
+
+  function bolge(o) {
+    const el = document.createElement('div');
+    el.className = 'bolge';
+    el.style.setProperty('--rc', o.c);
+    el.style.width = (o.r * 2) + 'px';
+    el.style.height = (o.r * 2) + 'px';
+    el.style.left = (o.x - o.r) + 'px';
+    el.style.top = (o.y - o.r) + 'px';
+    el.style.transform = `translateZ(${o.z}px)`;
+    el.innerHTML = '<div class="disk"></div><div class="yorunge"></div><div class="yorunge ters"></div>';
+    world.appendChild(el);
+
+    const anchor = noktaEkle(o.x, o.y - o.r + 22, o.z + 18);
+    const et = document.createElement('div');
+    et.className = 'etiket bolge-et';
+    et.style.borderColor = o.c;
+    et.style.color = '#fff';
+    et.textContent = o.ad;
+    et.addEventListener('click', (e) => { e.stopPropagation(); sekmeSec(o.id); });
+    labelsEl.appendChild(et);
+    etiketler.push({ id: o.id, el: et, anchor, lvl: 1, reg: o.id, tur: 'bolge' });
+  }
+
+  function box(o) {
+    const el = document.createElement('div');
+    let cls = 'kutu';
+    if (o.slab) cls += ' slab';
+    if (o.disc) cls += ' disc';
+    if (o.ghost) cls += ' ghost';
+    if (o.yildiz) cls += ' yildiz';
+    el.className = cls;
+    el.dataset.id = o.id;
+    el.style.setProperty('--kc', o.c);
+    el.style.setProperty('--w', o.w + 'px');
+    el.style.setProperty('--h', o.h + 'px');
+    el.style.setProperty('--d', o.d + 'px');
+    el.style.left = o.x + 'px';
+    el.style.top = o.y + 'px';
+    el.style.width = o.w + 'px';
+    el.style.height = o.h + 'px';
+    el.style.transform = `translateZ(${o.z}px)`;
+    el.innerHTML = '<div class="yuz top"></div><div class="yuz fr"></div><div class="yuz bk"></div><div class="yuz lf"></div><div class="yuz rt"></div>';
+
+    if (!o.slab) {
+      el.addEventListener('click', (e) => { e.stopPropagation(); tikla(o.id); });
+      el.addEventListener('mouseenter', () => vurgula(o.id, true));
+      el.addEventListener('mouseleave', () => vurgula(o.id, false));
+    }
+    world.appendChild(el);
+    kutular[o.id] = el;
+    pos[o.id] = [o.x + o.w / 2, o.y + o.h / 2, o.z + o.d];
+
+    if (o.et) {
+      const anchor = noktaEkle(o.x + o.w / 2, o.y + o.h / 2, o.z + o.d + 16);
+      const et = document.createElement('div');
+      et.className = 'etiket';
+      et.style.borderColor = o.c;
+      et.textContent = o.et;
+      et.addEventListener('click', (e) => { e.stopPropagation(); tikla(o.id); });
+      labelsEl.appendChild(et);
+      etiketler.push({ id: o.id, el: et, anchor, lvl: o.lvl || 2, reg: o.reg, tur: 'kutu' });
+    }
+  }
+
+  function gezegen(o) {
+    pos[o.id] = [o.x, o.y, o.z];
+    const anchor = noktaEkle(o.x, o.y, o.z);
+    const el = document.createElement('div');
+    el.className = 'gezegen';
+    el.style.setProperty('--gc', o.c);
+    el.innerHTML = `<div class="kure"><div class="halka"></div></div><div class="gad">${o.ad}</div>`;
+    el.addEventListener('click', (e) => { e.stopPropagation(); tikla(o.id); });
+    labelsEl.appendChild(el);
+    gezegenler[o.id] = el;
+    etiketler.push({ id: o.id, el, anchor, lvl: 1, reg: 'dis', tur: 'gezegen' });
+  }
+
+  function noktaEkle(x, y, z) {
+    const n = document.createElement('div');
+    n.className = 'nokta';
+    n.style.left = x + 'px';
+    n.style.top = y + 'px';
+    n.style.transform = `translateZ(${z}px)`;
+    world.appendChild(n);
+    return n;
+  }
+
+  function wEtiket(id, metin, x, y, z, cls, lvl, reg) {
+    const anchor = noktaEkle(x, y, z);
+    const et = document.createElement('div');
+    et.className = 'etiket ' + cls;
+    et.textContent = metin;
+    labelsEl.appendChild(et);
+    etiketler.push({ id, el: et, anchor, lvl, reg, tur: 'yazi' });
+  }
+
+  function line3d(p, q, cls) {
+    const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2];
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1) return;
+    const yaw = Math.atan2(dy, dx) * 180 / Math.PI;
+    const pitch = -Math.atan2(dz, Math.hypot(dx, dy)) * 180 / Math.PI;
+    const el = document.createElement('div');
+    el.className = 'cizgi ' + cls;
+    el.style.left = p[0] + 'px';
+    el.style.top = p[1] + 'px';
+    el.style.width = len + 'px';
+    el.style.transform = `translateZ(${p[2]}px) rotateZ(${yaw}deg) rotateY(${pitch}deg)`;
+    el.innerHTML = '<div class="serit"></div><div class="serit dik"></div>';
+    world.appendChild(el);
+  }
+
+  const LEJANT_HTML = `
+    <details class="lejant-kutu"><summary>Renk ve çizgi rehberi</summary>
+      <div class="lejant-ic">
+        <div><span class="renk" style="background:#3b82f6"></span> Orkestratör (Sabit motor + sağlayıcı adaptörleri)</div>
+        <div><span class="renk" style="background:#0ea5e9"></span> Yönetim &amp; Onay Paneli (Next.js)</div>
+        <div><span class="renk" style="background:#8b5cf6"></span> Ajan Rolleri (.md) ve İki Katmanlı Hafıza</div>
+        <div><span class="renk" style="background:#e11d48"></span> n8n Sabit İş Akışları ve Zamanlama</div>
+        <div><span class="renk" style="background:#10b981"></span> Bağımsız Araçlar (CV/PDF, İlan) ve Veri Birimleri</div>
+        <div><span class="renk" style="background:#f59e0b"></span> Canlı Etkileşim Akışları</div>
+        <div><span class="ciz-ornek"></span> Kesikli mavi/turuncu: Docker iç ağı &amp; akış · Mor/açık mavi: dış servis bağlantısı</div>
+        <div><span class="ciz-ornek hayalet"></span> Yarı saydam kesikli kutu: varsayılan kapalı (zamanlama)</div>
+      </div>
+    </details>`;
+
+  function ogeListesi(idler) {
+    return '<div class="oge-list">' + idler.map(id => {
+      const b = BILGI[id];
+      return `<button class="oge" type="button" data-sec="${id}"><span class="nok" style="background:${b.c}"></span><span><strong>${b.t}</strong><small>${b.tur}</small></span></button>`;
+    }).join('') + '</div>';
+  }
+
+  function oynatButonu(key, sure) {
+    const iz = IZLER[key];
+    return `<button class="oynat" type="button" data-oyna="${key}">▶ ${iz.ad} <span>${sure}</span></button>`;
+  }
+
+  const BILGI = {
+    /* BÖLGE 1: ORKESTRATÖR (MERKEZ) */
+    ork_motor: {
+      t: 'Sabit Orkestra Motoru', tur: 'Orkestratör · Parça A', c: '#3b82f6',
+      ne: 'Çalıştırmaları sıraya koyar, adım adım yönetir, canlı ilerlemeyi panele yollar ve hata olunca kontrollü yeniden deneme veya geri gönderme yapar.',
+      d: [['Kuyruk', 'Sıralı tek iş (kota korumalı)'], ['Hata yönetimi', 'En fazla 1 tekrar, 1 geri gönderme, 3 tur'], ['İptal & Sohbet', 'Anlık iptal ve sağlayıcı-bağımsız Şef sohbeti']],
+      ic: ['ork_saglayici', 'ork_rol', 'ork_sozlesme'],
+      tek: [['Servis', 'kariyer-ajansi-v2-orkestrator-1 (FastAPI/Uvicorn, iç port 8080)'], ['Kod', 'orkestrator/src/motor/{app,kuyruk,yurutucu,olaylar,sohbet,hafiza,kopru}.py'], ['Güvenlik', 'read_only, cap_drop ALL, non-root 10001, dış port kapalı']]
+    },
+    ork_saglayici: {
+      t: 'Tak-Çıkar Sağlayıcı Katmanı', tur: 'Orkestratör · Parça B', c: '#60a5fa',
+      ne: 'Aynı .md rol dosyalarını kullanıcının bağladığı gerçek abonelikte (OpenAI Codex, Google Antigravity veya Claude Code) çalıştırır.',
+      d: [['Gerçek sağlayıcılar', 'Codex, Google Antigravity, Claude Code'], ['Dinamik panel', 'Her sağlayıcının desteklediği model, efor ve kota görünür'], ['Test sağlayıcısı', 'Normal kullanımda tamamen kapalıdır']],
+      tek: [['Kod', 'orkestrator/src/saglayicilar/{taban,codex,agy,claude,giris,metadata,yoneticisi}.py'], ['Giriş', 'Codex (--device-auth), Antigravity (login --no-browser + logout), Claude (auth login)']]
+    },
+    ork_rol: {
+      t: 'Rol Bazlı Model Seçici', tur: 'Orkestratör · Yönlendirme', c: '#3b82f6',
+      ne: 'Varsayılan modele ek olarak istersen Şef, CV Yazarı veya İlan Araştırıcı için ayrı sağlayıcı, model ve düşünme seviyesi atamanı sağlar.',
+      d: [['Kapsam', 'Varsayılan + 6 ayrı uzman rol'], ['Kota dengesi', 'Ağır işlere güçlü, taramaya hızlı model']],
+      tek: [['Kod', 'orkestrator/src/saglayicilar/yoneticisi.py'], ['Ayar dosyası', '/veri/ayarlar.json']]
+    },
+    ork_sozlesme: {
+      t: 'Ortak Sözleşme & Doğrulama', tur: 'Kalite Kapısı · 13 Şema', c: '#2563eb',
+      ne: 'Ajanlar, araçlar ve panel arasındaki tüm veri akışını 13 katı JSON şemasıyla denetler; bozuk veya uydurma çıktıyı içeri almaz.',
+      d: [['Şema sayısı', '13 Draft 2020-12 JSON şeması'], ['Kapsam', 'Profil, tercihler, ilan, onay kutusu, olay, sohbet, ayarlar']],
+      tek: [['Konum', 'sozlesme/semalar/*.schema.json ve sozlesme/dogrula.py']]
+    },
+
+    /* BÖLGE 2: MODERN PANEL */
+    p_genel: {
+      t: 'Genel Bakış & Çalıştır', tur: 'Panel · Ana Sayfa', c: '#0ea5e9',
+      ne: 'Tek tıkla ilan keşfi ve paket hazırlama başlatır, elle ilan eklemeni sağlar ve bekleyen onay/başvuru sayılarını özetler.',
+      d: [['Adres', 'http://127.0.0.1:3010/'], ['Özet', 'Onay bekleyen, hazır paket, görüşme ve aktif sağlayıcı']],
+      ic: ['p_canli', 'p_onay', 'p_sohbet', 'p_takip', 'p_profil', 'p_ayar'],
+      tek: [['Kod', 'panel/src/app/page.tsx (Next.js + Tailwind + TypeScript)']]
+    },
+    p_canli: {
+      t: 'Canlı İzleme & Çalıştırmalar', tur: 'Panel · Anlık Takip', c: '#38bdf8',
+      ne: 'Şef ve alt ajanlar çalışırken hangi adımda olduğunu, hangi modeli kullandığını ve karar gerekçelerini canlı gösterir; tek tıkla iptal edilir.',
+      d: [['Akış', 'SSE (canlı olay akışı)'], ['Kontrol', 'Geçmiş çalıştırmalar ve anlık iptal']],
+      tek: [['Rota', '/canli ve /calistirmalar (panel/src/app/canli, calistirmalar)']]
+    },
+    p_onay: {
+      t: 'Onay Kutusu (PDF Önizleme)', tur: 'Panel · İnsan Onayı Kapısı', c: '#0284c7',
+      ne: 'Bulunan ilanı, yabancı öğrenci uygunluk kanıtını, başvuru metnini ve üretilen CV PDF’ini yan yana gösterir; onaysız hiçbir çıktı tamamlanmaz.',
+      d: [['Kararlar', 'Onayla, Reddet veya Not bırak'], ['Öğrenme', 'Bırakılan notlar yaşayan hafızaya işlenir']],
+      tek: [['Rota', '/onay · PDF bütünlüğü SHA-256 ile doğrulanır']]
+    },
+    p_sohbet: {
+      t: 'Şefle Sohbet', tur: 'Panel · Doğal Dil Kontrolü', c: '#0ea5e9',
+      ne: 'Şefe tercihlerini söylemeni, durum sormanı ve yeni çalıştırma başlatmanı sağlar; konuşma geçmişi sağlayıcı değişse bile kaybolmaz.',
+      d: [['Kalıcı tercihler', 'Yaşayan hafızaya işlenir'], ['Ana yapı istekleri', 'Ekip taleplerine not edilir']],
+      tek: [['Rota', '/sohbet · veri/sohbetler/<id>/mesajlar.jsonl']]
+    },
+    p_takip: {
+      t: 'Başvuru Takip & Analiz', tur: 'Panel · Geçmiş ve Rapor', c: '#0ea5e9',
+      ne: 'Onaylı CV PDF’ini indirir, başvuru metnini kopyalar, üniversite CSV listesi çıkarır ve başvuru durumlarını (görüşme, teklif vb.) analiz eder.',
+      d: [['Durumlar', 'Hazır, Başvuruldu, Asistana iletildi, Görüşme, Teklif, Olumsuz'], ['Çıktı', 'Formül korumalı üniversite CSV listesi']],
+      tek: [['Rotalar', '/basvurular ve /analiz']]
+    },
+    p_profil: {
+      t: 'Aday Profili & Tercihler', tur: 'Panel · JSON’suz Kurulum', c: '#38bdf8',
+      ne: 'CV yükleyip GitHub ekleyerek taslak çıkarmanı, tüm profil kartlarını ham JSON görmeden düzenleyip onaylamanı ve arama kurallarını seçmeni sağlar.',
+      d: [['Profil', 'Kişisel, eğitim, deneyim, proje, beceri, dil, sertifika'], ['Tercihler', 'Vatandaşlık, dönem, şehir, çalışma şekli, hariç firmalar, CV dili']],
+      tek: [['Rota', '/profil (iki sekmeli: Profilim / Arama tercihleri ve kurallarım)']]
+    },
+    p_ayar: {
+      t: 'Ajanlar & Ayarlar', tur: 'Panel · Abonelik Merkezi', c: '#0284c7',
+      ne: 'OpenAI Codex, Google Antigravity ve Claude Code hesaplarını tıklanabilir giriş bağlantısıyla bağlar; desteklenen kotaları, modelleri ve rol atamalarını yönetir.',
+      d: [['Sağlayıcılar', 'Codex, Google Antigravity, Claude Code'], ['Dinamik bilgi', '5 saatlik/haftalık kota, efor, hesap değiştirme']],
+      tek: [['Rota', '/ayarlar · Test sağlayıcısı arayüzden tamamen kaldırıldı']]
+    },
+
+    /* BÖLGE 3: AJANLAR & HAFIZA */
+    ag_sef: {
+      t: 'Şef (Orkestra Yöneticisi)', tur: 'Ajan Rolü · SEF.md', c: '#8b5cf6',
+      ne: 'Çalıştırma stratejisini belirler, alt ajan çıktılarını denetler, kullanıcıyla sohbet eder ve yaşayan hafızayı güncel tutar.',
+      d: [['Bağımsızlık', 'Saf .md talimatı; her sağlayıcıda aynı çalışır'], ['Yetki sınırı', 'Temel hafızayı salt okur, onay kapısını atlayamaz']],
+      ic: ['ag_profil', 'ag_ilan', 'ag_uygun', 'ag_cv', 'ag_analiz', 'ag_hafiza'],
+      tek: [['Dosya', 'ajans/SEF.md']]
+    },
+    ag_profil: {
+      t: 'Profil & GitHub Uzmanı', tur: 'Alt Ajan · profil-github.md', c: '#a78bfa',
+      ne: 'Yüklenen PDF/Word CV metnini ve açık GitHub depolarını inceleyip uydurma bilgi eklemeden onay bekleyen profil taslağı çıkarır.',
+      d: [['Girdi', 'CV metni + tıklanabilir bağlantılar + GitHub depoları'], ['Kural', 'Onaylanmayan bilgi CV’ye giremez']],
+      tek: [['Dosya', 'ajans/roller/profil-github.md']]
+    },
+    ag_ilan: {
+      t: 'İlan Araştırıcı', tur: 'Alt Ajan · ilan-arastirici.md', c: '#a78bfa',
+      ne: 'Filtreden geçen Türkiye yazılım stajı ve giriş seviyesi iş ilanlarını adayın hedeflerine ve öncelikli şehirlerine göre seçer.',
+      d: [['Kural', 'Kaynak dışı ilan uyduramaz'], ['Öncelik', 'Ankara öncelikli, tercih ve istenmeyen alanlara uygun']],
+      tek: [['Dosya', 'ajans/roller/ilan-arastirici.md']]
+    },
+    ag_uygun: {
+      t: 'Uygunluk & Koşul Denetçisi', tur: 'Alt Ajan · uygunluk-denetcisi.md', c: '#c084fc',
+      ne: 'İlandaki yabancı öğrenci veya çalışma izni koşulunu yalnızca ilan metnindeki doğrudan alıntıya dayanarak gerekçelendirir.',
+      d: [['Sınıflar', 'Açık / Kısıtlı / Teyit gerekli'], ['Kural', 'Metinde kanıt yoksa tahmin yapmaz, teyit bırakır']],
+      tek: [['Dosya', 'ajans/roller/uygunluk-denetcisi.md']]
+    },
+    ag_cv: {
+      t: 'CV & Başvuru Metni Yazarı', tur: 'Alt Ajan · cv-basvuru-yazari.md', c: '#8b5cf6',
+      ne: 'Yalnızca onaylı profil kimliklerinden ilana en uygun kayıtları seçer ve kısa başvuru metninin tonunu belirler.',
+      d: [['Uydurma engeli', 'Profil dışı kimlik seçerse iş geri gönderilir'], ['Öğrenme', 'Geçmiş ret ve başvuru derslerini okur']],
+      tek: [['Dosya', 'ajans/roller/cv-basvuru-yazari.md']]
+    },
+    ag_analiz: {
+      t: 'Başvuru Analizcisi', tur: 'Alt Ajan · basvuru-analizcisi.md', c: '#a78bfa',
+      ne: 'Başvuru sonuçlarını, görüşme/teklif oranlarını ve kullanıcı notlarını inceleyip bir sonraki dönem için somut öneriler çıkarır.',
+      d: [['Girdi', 'Başvuru takip kayıtları ve ret notları'], ['Çıktı', 'Özet analiz raporu']],
+      tek: [['Dosya', 'ajans/roller/basvuru-analizcisi.md']]
+    },
+    ag_hafiza: {
+      t: 'İki Katmanlı Hafıza', tur: 'Temel + Yaşayan Hafıza', c: '#7c3aed',
+      ne: 'Sistem kuralları depodaki Temel Hafızada sabit durur; adayın tercihleri, elenen firmaları ve başvuru dersleri gizli Yaşayan Hafızada birikir.',
+      d: [['Temel hafıza', 'ajans/context/ (salt okunur)'], ['Yaşayan hafıza', '/veri/hafiza/ (depoya girmez, Şef günceller)']],
+      tek: [['Şablonlar', 'ajans/hafiza-sablonu/{aday-tercihleri,hedefler,elenen-firmalar,basvuru-dersleri,ekip-talepleri}.md']]
+    },
+
+    /* BÖLGE 4: N8N OTOMASYON */
+    n8n_kesif: {
+      t: 'İlan Keşfi Akışı', tur: 'n8n · Etkin Akış', c: '#e11d48',
+      ne: 'Sabit ilan toplama adımını yapay zekâ kotası harcamadan tek kullanımlık iç köprü biletiyle yürütür.',
+      d: [['Durum', 'Etkin (KariyerAkis00001)'], ['Avantaj', 'Tekrarlı aramada token harcamaz']],
+      tek: [['Dosya', 'n8n/akislar/ilan-kesfi.json · iç ağda orkestratör köprüsüyle çalışır']]
+    },
+    n8n_paket: {
+      t: 'Paket Hazırlama Akışı', tur: 'n8n · Etkin Akış', c: '#f43f5e',
+      ne: 'CV PDF derleme ve Onay Kutusuna kayıt adımlarını düzenli, tekrarlanabilir biçimde tamamlar.',
+      d: [['Durum', 'Etkin (KariyerAkis00002)'], ['Çıktı', 'Onay Kutusunda bekleyen hazır başvuru paketi']],
+      tek: [['Dosya', 'n8n/akislar/paket-hazirlama.json']]
+    },
+    n8n_zaman: {
+      t: 'Günlük Zamanlama (Kapalı)', tur: 'n8n · İsteğe Bağlı Takvim', c: '#fb7185',
+      ne: 'Otomatik günlük/haftalık ilan taraması için hazırdır; gereksiz kota harcamaması için varsayılan olarak kapalı gelir.',
+      d: [['Durum', 'Varsayılan kapalı (KariyerAkis00003)'], ['Açma', 'Panel Ayarlar + n8n takvim akışı birlikte açılır']],
+      tek: [['Dosya', 'n8n/akislar/zamanlama.json · sh n8n/akis.sh zamanlama-ac']]
+    },
+    n8n_saglik: {
+      t: 'Sağlık & Akış Hatası', tur: 'n8n · İzleme Akışları', c: '#e11d48',
+      ne: 'Servislerin ayakta olduğunu kontrol eder; bir akış hata verirse canlı izleme ekranına anında uyarı düşer.',
+      d: [['Durum', 'Etkin (KariyerAkis00004 & 00005)'], ['Editör', 'http://127.0.0.1:5688']],
+      tek: [['Dosyalar', 'n8n/akislar/{saglik-kontrolu,akis-hatasi}.json · n8n 2.50.14']]
+    },
+
+    /* BÖLGE 5: BAĞIMSIZ ARAÇLAR & VERİ */
+    ar_ilan: {
+      t: 'İlan & CSV Servisi', tur: 'Araç Konteyneri · İç Ağ', c: '#10b981',
+      ne: 'Dreamwork ve Lever ilanlarını toplar, kopyaları tekilleştirir, yabancı öğrenci koşulunu kanıtla ayırır, kara listeyi uygular ve güvenli CSV üretir.',
+      d: [['Kurallar', 'TR yazılım stajı filtresi, son tarih, kara liste'], ['CSV', 'Formül enjeksiyon korumalı üniversite listesi']],
+      tek: [['Konteyner', 'kariyer-ajansi-v2-ilan-servisi-1 (139 MB, dış portu yok)'], ['Kod', 'araclar/ilan-servisi/src/{app,ilanlar,stajlar,staj_dizin,csv_liste}.py']]
+    },
+    ar_cv: {
+      t: 'CV & Profil PDF Servisi', tur: 'Araç Konteyneri · Minimal TeX Live', c: '#059669',
+      ne: 'PDF/Word CV’den metin ve bağlantıları çıkarır, onaylı profil sürümünü saklar ve minimal TeX Live ile uydurmasız ATS-dostu CV PDF derler.',
+      d: [['Şablonlar', 'sade ve moderncv (TR / EN)'], ['Doğrulama', 'Onaylı kimlik kontrolü + SHA-256 bütünlüğü']],
+      tek: [['Konteyner', 'kariyer-ajansi-v2-cv-profil-1 (774 MB, dış portu yok)'], ['Kod', 'araclar/cv-profil/src/{app,profil,belgeler,github,depo}.py']]
+    },
+    vr_birim: {
+      t: '4 İzole Docker Veri Birimi', tur: 'Kalıcı Depolama', c: '#34d399',
+      ne: 'Orkestra kayıtları, onaylı profil/PDF’ler, ilan önbelleği ve n8n akışları ayrı Docker birimlerinde saklanır; git deposuna asla girmez.',
+      d: [['Çakışma', 'kariyer-ajansi-v2_* önekiyle diğer projelerden tamamen ayrı'], ['Koruma', 'Atomik yazım + kilit klasörleri']],
+      tek: [['Birimler', 'orkestrator-veri, cv-profil-veri, ilan-servisi-veri, n8n-veri']]
+    },
+    vr_oturum: {
+      t: 'Özel Oturum Kasası', tur: 'Güvenlik · 0700 İzinli', c: '#10b981',
+      ne: 'Bağladığın Codex, Google Antigravity ve Claude Code abonelik oturumlarını konteyner içinde 0700 izinle tutar; depoya veya yanıtlara sızdırmaz.',
+      d: [['Konum', 'orkestrator-veri → /veri/oturumlar'], ['Gizlilik', 'Token ve anahtarlar günlüklerden maskelenir']],
+      tek: [['Ek montaj', 'AGY_BINARY → /usr/local/bin/agy (salt okunur, compose.agy.yml)']]
+    },
+
+    /* BÖLGE 6: AKIŞ RAMPALARI */
+    ak_kesif: {
+      t: 'İlan Keşfi → Onay Kutusu', tur: 'Canlı Senaryo · 10 Adım', c: '#f59e0b',
+      ne: 'Panelden başlatılan keşfin n8n, İlan Servisi, uzman alt ajanlar ve CV PDF derleyici üzerinden Onay Kutusuna uzanan yolculuğu.',
+      d: [['Sonuç', 'İlana özel CV PDF + başvuru metni + uygunluk kanıtı'], ['İnsan onayı', 'Onay Kutusunda zorunlu']],
+      oyna: 'ak_kesif'
+    },
+    ak_profil: {
+      t: 'CV Yükle & GitHub → Profil Onayı', tur: 'Canlı Senaryo · 7 Adım', c: '#fbbf24',
+      ne: 'PDF/Word CV ve GitHub kullanıcı adından onay bekleyen profil taslağının çıkarılıp kartlarda onaylanması.',
+      d: [['Girdi', 'PDF/DOCX/TXT + GitHub'], ['Güvence', 'Onaylanmadan CV’de kullanılmaz']],
+      oyna: 'ak_profil'
+    },
+    ak_sohbet: {
+      t: 'Şefle Sohbet → Yaşayan Hafıza', tur: 'Canlı Senaryo · 6 Adım', c: '#f59e0b',
+      ne: 'Kullanıcının sohbetle verdiği tercihlerin Şef tarafından kontrol edilip yaşayan hafızaya işlenmesi.',
+      d: [['Çelişki kontrolü', 'Mevcut tercihle çelişirse onay ister'], ['Kalıcılık', 'Sağlayıcı değişse bile hatırlanır']],
+      oyna: 'ak_sohbet'
+    },
+    ak_baglan: {
+      t: 'Gerçek Abonelik & Model Seçimi', tur: 'Canlı Senaryo · 6 Adım', c: '#fbbf24',
+      ne: 'Codex, Google Antigravity veya Claude Code hesabının Docker içinde bağlanıp kotaların ve rol modellerinin kaydedilmesi.',
+      d: [['Giriş', 'Tıklanabilir bağlantı / cihaz kodu'], ['Esneklik', 'Rol bazlı farklı model atama']],
+      oyna: 'ak_baglan'
+    },
+
+    /* DIŞ SERVİS GEZEGENLERİ */
+    ext_codex: {
+      t: 'OpenAI Codex', tur: 'Dış Abonelik Sağlayıcısı', c: '#38bdf8',
+      ne: 'Kullanıcının kendi ChatGPT/Codex aboneliğiyle cihaz kodu üzerinden bağlanır; model listesi, düşünme seviyesi ve 5 saatlik/haftalık kota döndürür.',
+      d: [['Bağlantı', 'codex login --device-auth'], ['Yetenekler', 'Model, efor, 5 saatlik & haftalık kota, hesap değiştirme']],
+      tek: [['CLI', 'Docker imajında @openai/codex@0.178.0 kurulu']]
+    },
+    ext_agy: {
+      t: 'Google Antigravity', tur: 'Dış Abonelik Sağlayıcısı', c: '#a855f7',
+      ne: 'Kullanıcının Google Antigravity aboneliğiyle tarayıcısız OAuth bağlantısıyla bağlanır; Gemini 4 modelleri, düşünme seviyeleri ve 5 saatlik/haftalık kota döndürür.',
+      d: [['Bağlantı', 'agy login --no-browser (+ hesap değişiminde logout)'], ['Yetenekler', 'Model, efor, 5 saatlik & haftalık kota, hesap değiştirme']],
+      tek: [['CLI', 'agy 1.5.32 (compose.agy.yml üzerinden salt okunur bağlı)']]
+    },
+    ext_claude: {
+      t: 'Claude Code', tur: 'Dış Abonelik Sağlayıcısı', c: '#f97316',
+      ne: 'Kullanıcının Claude aboneliğiyle oturum açmasını sağlar; desteklemediği kota penceresi için sahte değer göstermez.',
+      d: [['Bağlantı', 'claude auth login'], ['Yetenekler', 'Oturum durumu, hesap değiştirme, özel model adı']],
+      tek: [['CLI', 'Docker imajında @anthropic-ai/claude-code@2.1.350 kurulu']]
+    },
+    ext_dreamwork: {
+      t: 'Dreamwork TR Staj Dizini', tur: 'Dış İlan Kaynağı · GitHub', c: '#10b981',
+      ne: 'GitHub üzerinde yayımlanan Türkiye teknoloji stajları listesini salt okunur çekip yerel filtrelerden geçirir.',
+      d: [['Tür', 'Açık GitHub Markdown dizini'], ['Kullanım', 'İlan Keşfi akışında otomatik taranır']],
+      tek: [['Kaynak', 'dreamworkhq/Tech-Internships-2027/international/turkiye.md']]
+    },
+    ext_lever: {
+      t: 'Lever Kariyer Panoları', tur: 'Dış İlan Kaynağı · Salt Okunur API', c: '#14b8a6',
+      ne: 'Kullanıcının tercihlerde eklediği şirketlerin resmî Lever kariyer panolarından güncel ilanları salt okunur okur (otomatik başvuru göndermez).',
+      d: [['Tür', 'Resmî salt okunur JSON API'], ['Kontrol', 'Profil → Arama Tercihleri ekranından şirket eklenir']],
+      tek: [['Uçlar', 'api.lever.co ve api.eu.lever.co (en çok 20 pano)']]
+    },
+    ext_github: {
+      t: 'GitHub Kamu Depoları', tur: 'Dış Profil Kaynağı', c: '#94a3b8',
+      ne: 'Adayın kendi açık GitHub depolarını okuyarak CV profil taslağındaki projeleri ve kullanılan teknolojileri doğrular.',
+      d: [['Tür', 'Kamu GitHub API (token gerekmez)'], ['Kullanım', 'Profil & GitHub Uzmanı tarafından kullanılır']],
+      tek: [['Modül', 'araclar/cv-profil/src/github.py']]
+    }
+  };
+
+  const IZLER = {
+    ak_kesif: {
+      ad: 'İlan Keşfi → CV PDF → Onay Kutusu',
+      adim: [
+        ['p_genel',       'Kullanıcı Genel Bakış ekranında "İlan ara ve paket hazırla" düğmesine basar.'],
+        ['ork_motor',     'Orkestra Motoru işi sıraya alır ve Canlı İzleme (SSE) akışını başlatır.'],
+        ['ag_sef',        'Şef temel kuralları ve yaşayan hafızayı okuyup keşif görevini onaylar.'],
+        ['n8n_kesif',     'Sabit ilan keşfi akışı token harcamadan n8n üzerinden tetiklenir.'],
+        ['ar_ilan',       'İlan Servisi Dreamwork ve Lever kaynaklarını tarar, tekilleştirir ve kara listeyi uygular.'],
+        ['ext_dreamwork', 'Dreamwork TR dizini ve Lever panolarından güncel ilanlar salt okunur alınır.'],
+        ['ag_ilan',       'İlan Araştırıcı adayın hedeflerine uyan ilanları seçer (kaynak dışı ilan reddedilir).'],
+        ['ag_uygun',      'Uygunluk Denetçisi yabancı öğrenci koşulunu ilan metnindeki alıntı kanıtla doğrular.'],
+        ['ag_cv',         'CV Yazarı yalnızca onaylı profil kimliklerini seçer; n8n Paket Hazırlama akışı başlar.'],
+        ['ar_cv',         'CV Servisi minimal TeX Live ile PDF derler (SHA-256) ve paket Onay Kutusuna düşer.']
+      ]
+    },
+    ak_profil: {
+      ad: 'CV Yükle & GitHub → Profil Onayı',
+      adim: [
+        ['p_profil',   'Aday Profili ekranında PDF/DOCX CV dosyası ve GitHub kullanıcı adı seçilir.'],
+        ['ork_motor',  'Orkestra Motoru profil-cikar çalıştırmasını kuyruğa alıp başlatır.'],
+        ['ar_cv',      'CV Servisi belgeden düz metin ve tıklanabilir bağlantıları çıkarır.'],
+        ['ext_github', 'GitHub kamu depolarından proje adları ve diller okunur.'],
+        ['ag_profil',  'Profil & GitHub Uzmanı uydurma eklemeden yapılandırılmış profil taslağı oluşturur.'],
+        ['ork_sozlesme','Sözleşme doğrulayıcısı taslağı profil şemasına göre denetler.'],
+        ['p_profil',   'Kullanıcı taslağı kartlarda gözden geçirip onaylar; onaylı sürüm CV’lere açılır.']
+      ]
+    },
+    ak_sohbet: {
+      ad: 'Şefle Sohbet → Yaşayan Hafıza',
+      adim: [
+        ['p_sohbet',      'Kullanıcı Şefle Sohbet ekranından tercihini veya isteğini yazar.'],
+        ['ork_motor',     'Motor konuşma geçmişini yerel JSONL dosyasından yükleyip Şef rolünü hazırlar.'],
+        ['ork_saglayici', 'Seçili gerçek sağlayıcı (Codex / Antigravity / Claude) Şef yanıtını üretir.'],
+        ['ag_sef',        'Şef mesajın tercih, ekip talebi, soru veya çalıştırma isteği olduğunu ayırır.'],
+        ['ag_hafiza',     'Kesinleşen tercih yaşayan hafızaya yazılır; çelişki varsa kullanıcı onayı istenir.'],
+        ['p_sohbet',      'Yanıt sohbet ekranına düşer ve sonraki tüm çalıştırmalarda hatırlanır.']
+      ]
+    },
+    ak_baglan: {
+      ad: 'Gerçek Abonelik Girişi & Rol Atama',
+      adim: [
+        ['p_ayar',        'Kullanıcı Ajanlar & Ayarlar ekranında Codex, Antigravity veya Claude için "Bağlan" der.'],
+        ['ork_saglayici', 'Sağlayıcı adaptörü Docker içinde tarayıcısız giriş bağlantısı/kodu üretir.'],
+        ['ext_agy',       'Kullanıcı tıklanabilir resmî giriş bağlantısıyla kendi hesabında onay verir.'],
+        ['vr_oturum',     'Oturum bilgileri 0700 izinle yalnızca özel /veri/oturumlar biriminde saklanır.'],
+        ['ork_rol',       'Sağlayıcıdan desteklenen modeller, eforlar ve 5h/haftalık kotalar çekilip rollere atanır.'],
+        ['p_ayar',        'Ayarlar kaydedilir ve tüm uzmanlar artık seçilen gerçek abonelikle çalışır.']
+      ]
+    }
+  };
+
+  function sahneyiKur() {
+    sinirCiz();
+    tozUret();
+
+    /* 6 BÖLGE DİSKİ */
+    bolge({ id: 'orkestra', ad: '1. Orkestratör (Çekirdek)', x: 1700, y: 1400, z: 0,   r: 310, c: '#3b82f6' });
+    bolge({ id: 'panel',    ad: '2. Yönetim & Onay Paneli',  x: 990,  y: 920,  z: 90,  r: 300, c: '#0ea5e9' });
+    bolge({ id: 'ajans',    ad: '3. Ajanlar & Hafıza',       x: 2410, y: 920,  z: 70,  r: 305, c: '#8b5cf6' });
+    bolge({ id: 'n8n',      ad: '4. n8n Sabit Akışlar',      x: 2390, y: 1890, z: 50,  r: 255, c: '#e11d48' });
+    bolge({ id: 'araclar',  ad: '5. Araçlar & Veri',         x: 1010, y: 1890, z: -10, r: 280, c: '#10b981' });
+    bolge({ id: 'akislar',  ad: 'Etkileşim Akışları',        x: 1700, y: 2240, z: 120, r: 215, c: '#f59e0b' });
+
+    /* 1. ORKESTRATÖR */
+    box({ id: 'ork_slab', x: 1490, y: 1230, z: 4, w: 420, h: 340, d: 14, c: '#3b82f6', slab: true, reg: 'orkestra' });
+    box({ id: 'ork_motor',     x: 1620, y: 1320, z: 22, w: 160, h: 120, d: 88, c: '#3b82f6', et: 'Orkestra Motoru', yildiz: true, reg: 'orkestra' });
+    box({ id: 'ork_saglayici', x: 1515, y: 1255, z: 22, w: 92,  h: 72,  d: 58, c: '#60a5fa', et: 'Sağlayıcı Katmanı', reg: 'orkestra' });
+    box({ id: 'ork_rol',       x: 1795, y: 1255, z: 22, w: 92,  h: 72,  d: 58, c: '#3b82f6', et: 'Rol Model Seçici', reg: 'orkestra' });
+    box({ id: 'ork_sozlesme',  x: 1630, y: 1468, z: 22, w: 140, h: 74,  d: 48, c: '#2563eb', et: '13 JSON Şeması', reg: 'orkestra' });
+
+    /* 2. PANEL */
+    box({ id: 'p_genel',  x: 920,  y: 840,  z: 96, w: 130, h: 86, d: 64, c: '#0ea5e9', et: 'Genel Bakış', reg: 'panel' });
+    box({ id: 'p_canli',  x: 785,  y: 800,  z: 96, w: 100, h: 66, d: 46, c: '#38bdf8', et: 'Canlı İzleme', reg: 'panel' });
+    box({ id: 'p_onay',   x: 1085, y: 800,  z: 96, w: 112, h: 74, d: 58, c: '#0284c7', et: 'Onay Kutusu', yildiz: true, reg: 'panel' });
+    box({ id: 'p_sohbet', x: 790,  y: 955,  z: 96, w: 102, h: 66, d: 46, c: '#0ea5e9', et: 'Şefle Sohbet', reg: 'panel' });
+    box({ id: 'p_takip',  x: 925,  y: 970,  z: 96, w: 112, h: 66, d: 46, c: '#0ea5e9', et: 'Takip & Analiz', reg: 'panel' });
+    box({ id: 'p_profil', x: 1075, y: 955,  z: 96, w: 110, h: 68, d: 50, c: '#38bdf8', et: 'Profil & Tercih', reg: 'panel' });
+    box({ id: 'p_ayar',   x: 925,  y: 720,  z: 96, w: 120, h: 66, d: 50, c: '#0284c7', et: 'Ajanlar & Ayarlar', reg: 'panel' });
+
+    /* 3. AJANLAR & HAFIZA */
+    box({ id: 'ag_sef',    x: 2345, y: 850,  z: 76, w: 126, h: 84, d: 68, c: '#8b5cf6', et: 'Şef (SEF.md)', yildiz: true, reg: 'ajans' });
+    box({ id: 'ag_profil', x: 2205, y: 795,  z: 76, w: 102, h: 64, d: 44, c: '#a78bfa', et: 'Profil & GitHub', reg: 'ajans' });
+    box({ id: 'ag_ilan',   x: 2500, y: 795,  z: 76, w: 102, h: 64, d: 44, c: '#a78bfa', et: 'İlan Araştırıcı', reg: 'ajans' });
+    box({ id: 'ag_uygun',  x: 2205, y: 945,  z: 76, w: 106, h: 64, d: 44, c: '#c084fc', et: 'Uygunluk Denetçisi', reg: 'ajans' });
+    box({ id: 'ag_cv',     x: 2500, y: 945,  z: 76, w: 106, h: 64, d: 48, c: '#8b5cf6', et: 'CV & Metin Yazarı', reg: 'ajans' });
+    box({ id: 'ag_analiz', x: 2355, y: 730,  z: 76, w: 106, h: 62, d: 40, c: '#a78bfa', et: 'Analizci', reg: 'ajans' });
+    box({ id: 'ag_hafiza', x: 2335, y: 995,  z: 76, w: 146, h: 68, d: 46, c: '#7c3aed', et: 'İki Katmanlı Hafıza', disc: true, reg: 'ajans' });
+
+    /* 4. N8N */
+    box({ id: 'n8n_kesif',  x: 2245, y: 1805, z: 56, w: 112, h: 72, d: 54, c: '#e11d48', et: 'İlan Keşfi Akışı', reg: 'n8n' });
+    box({ id: 'n8n_paket',  x: 2415, y: 1805, z: 56, w: 116, h: 72, d: 54, c: '#f43f5e', et: 'Paket Hazırlama', reg: 'n8n' });
+    box({ id: 'n8n_zaman',  x: 2245, y: 1935, z: 56, w: 116, h: 68, d: 42, c: '#fb7185', et: 'Zamanlama (Kapalı)', ghost: true, reg: 'n8n' });
+    box({ id: 'n8n_saglik', x: 2415, y: 1935, z: 56, w: 116, h: 68, d: 46, c: '#e11d48', et: 'Sağlık & Hata', reg: 'n8n' });
+
+    /* 5. ARAÇLAR & VERİ */
+    box({ id: 'ar_slab',   x: 825,  y: 1755, z: -6, w: 370, h: 270, d: 12, c: '#10b981', slab: true, reg: 'araclar' });
+    box({ id: 'ar_ilan',   x: 850,  y: 1785, z: 10, w: 142, h: 84,  d: 62, c: '#10b981', et: 'İlan & CSV Servisi', reg: 'araclar' });
+    box({ id: 'ar_cv',     x: 1030, y: 1785, z: 10, w: 142, h: 84,  d: 68, c: '#059669', et: 'CV & TeX Live PDF', yildiz: true, reg: 'araclar' });
+    box({ id: 'vr_birim',  x: 855,  y: 1915, z: 10, w: 140, h: 74,  d: 44, c: '#34d399', et: '4 Docker Birimi', disc: true, reg: 'araclar' });
+    box({ id: 'vr_oturum', x: 1035, y: 1915, z: 10, w: 136, h: 74,  d: 44, c: '#10b981', et: 'Oturum Kasası', disc: true, reg: 'araclar' });
+
+    /* 6. ETKİLEŞİM AKIŞI RAMPASI */
+    box({ id: 'ak_kesif',  x: 1555, y: 2165, z: 126, w: 125, h: 64, d: 38, c: '#f59e0b', et: '▶ İlan → Onay', reg: 'akislar' });
+    box({ id: 'ak_profil', x: 1715, y: 2165, z: 126, w: 125, h: 64, d: 38, c: '#fbbf24', et: '▶ CV → Profil', reg: 'akislar' });
+    box({ id: 'ak_sohbet', x: 1555, y: 2265, z: 126, w: 125, h: 64, d: 38, c: '#f59e0b', et: '▶ Şef Sohbet', reg: 'akislar' });
+    box({ id: 'ak_baglan', x: 1715, y: 2265, z: 126, w: 125, h: 64, d: 38, c: '#fbbf24', et: '▶ Abonelik Girişi', reg: 'akislar' });
+
+    /* DIŞ SERVİS GEZEGENLERİ */
+    gezegen({ id: 'ext_codex',     ad: 'OpenAI Codex',       x: 340,  y: 620,  z: 110, c: '#38bdf8' });
+    gezegen({ id: 'ext_agy',       ad: 'Google Antigravity', x: 1700, y: 120,  z: 130, c: '#a855f7' });
+    gezegen({ id: 'ext_claude',    ad: 'Claude Code',        x: 3060, y: 620,  z: 110, c: '#f97316' });
+    gezegen({ id: 'ext_dreamwork', ad: 'Dreamwork TR',       x: 340,  y: 2120, z: 40,  c: '#10b981' });
+    gezegen({ id: 'ext_lever',     ad: 'Lever Panoları',     x: 680,  y: 2560, z: 20,  c: '#14b8a6' });
+    gezegen({ id: 'ext_github',    ad: 'GitHub Depoları',    x: 3040, y: 2120, z: 40,  c: '#94a3b8' });
+
+    /* KÖPRÜ ÇİZGİLERİ (İÇ AĞ & DIŞ BAĞLANTILAR) */
+    line3d(pos.p_genel,       pos.ork_motor,     'yerel');
+    line3d(pos.p_onay,        pos.ork_motor,     'yerel');
+    line3d(pos.p_ayar,        pos.ork_saglayici, 'yerel');
+    line3d(pos.ork_motor,     pos.ag_sef,        'yerel');
+    line3d(pos.ork_motor,     pos.n8n_kesif,     'yerel');
+    line3d(pos.ork_motor,     pos.n8n_paket,     'yerel');
+    line3d(pos.ork_motor,     pos.ar_ilan,       'yerel');
+    line3d(pos.ork_motor,     pos.ar_cv,         'yerel');
+    line3d(pos.ork_saglayici, pos.vr_oturum,     'yerel');
+    line3d(pos.ar_cv,         pos.vr_birim,      'yerel');
+    line3d(pos.ar_ilan,       pos.vr_birim,      'yerel');
+    line3d(pos.ag_sef,        pos.ag_hafiza,     'yerel');
+
+    /* Dış gezegen bağlantıları */
+    line3d(pos.ork_saglayici, pos.ext_codex,     'uzak');
+    line3d(pos.ork_saglayici, pos.ext_agy,       'uzak');
+    line3d(pos.ork_saglayici, pos.ext_claude,    'uzak');
+    line3d(pos.ar_ilan,       pos.ext_dreamwork, 'uzak');
+    line3d(pos.ar_ilan,       pos.ext_lever,     'uzak');
+    line3d(pos.ar_cv,         pos.ext_github,    'uzak');
+  }
+
+  const SEKMELER = [
+    {
+      key: 'hepsi', ad: 'Tüm evren', odak: 'hepsi', kam: 'hepsi',
+      yan: () => `
+        <span class="rozet">Kariyer Ajansı V2 · 4 Katmanlı Mimari</span>
+        <h2 class="panel-h2">Sistem Evreni</h2>
+        <p class="panel-p">Kariyer Orkestra V2, tek aday için tamamen Docker konteynerleri içinde çalışan modern bir kariyer ajansıdır. Merkezdeki sabit orkestra motoru, seçtiğin gerçek abonelikle (.md rollerini) yönetir.</p>
+        <div class="kv">
+          <div class="kv-satir"><div class="kv-k">Çalışan servisler</div><div class="kv-v">5 Docker konteyneri (Panel, Orkestratör, n8n, CV-Profil, İlan Servisi)</div></div>
+          <div class="kv-satir"><div class="kv-k">Yerel erişim</div><div class="kv-v">Panel: 127.0.0.1:3010 · n8n: 127.0.0.1:5688</div></div>
+          <div class="kv-satir"><div class="kv-k">Sağlayıcılar</div><div class="kv-v">OpenAI Codex, Google Antigravity, Claude Code (Test modu kapalı)</div></div>
+        </div>
+        <div class="bolum-bas">Canlı akış oynat</div>
+        ${oynatButonu('ak_kesif', '10 adım')}
+        ${oynatButonu('ak_baglan', '6 adım')}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'orkestra', ad: '1. Orkestratör', odak: 'orkestra', kam: 'orkestra',
+      yan: () => `
+        <span class="rozet" style="border-color:#3b82f6">İki Parçalı Çekirdek</span>
+        <h2 class="panel-h2">Sabit Motor + Tak-Çıkar Sağlayıcı</h2>
+        <p class="panel-p">Orkestra tek bir yapay zekâ firmasına bağlı değildir. Kuyruk, canlı izleme, iptal, hata toparlama ve sohbet bizdedir; arkadaki beyin istediğin zaman değişir.</p>
+        <div class="bolum-bas">Bileşenler</div>
+        ${ogeListesi(['ork_motor', 'ork_saglayici', 'ork_rol', 'ork_sozlesme'])}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'panel', ad: '2. Modern Panel', odak: 'panel', kam: 'panel',
+      yan: () => `
+        <span class="rozet" style="border-color:#0ea5e9">Next.js Arayüz</span>
+        <h2 class="panel-h2">Yönetim ve Onay Paneli</h2>
+        <p class="panel-p">Ham JSON olmadan tüm profilini, tercihlerini, abonelik bağlantılarını ve PDF önizlemeli Onay Kutusunu tek modern web panelinden yönetirsin.</p>
+        <div class="bolum-bas">Ekranlar</div>
+        ${ogeListesi(['p_genel', 'p_canli', 'p_onay', 'p_sohbet', 'p_takip', 'p_profil', 'p_ayar'])}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'ajans', ad: '3. Ajanlar & Hafıza', odak: 'ajans', kam: 'ajans',
+      yan: () => `
+        <span class="rozet" style="border-color:#8b5cf6">Model-Bağımsız Roller</span>
+        <h2 class="panel-h2">Şef, 5 Uzman ve İki Katmanlı Hafıza</h2>
+        <p class="panel-p">Her uzman kendi .md dosyasıyla tanımlıdır. Adayın sohbet ve onay/ret notları yaşayan hafızada birikir; bir sonraki çalışmada otomatik dikkate alınır.</p>
+        <div class="bolum-bas">Roller ve hafıza</div>
+        ${ogeListesi(['ag_sef', 'ag_profil', 'ag_ilan', 'ag_uygun', 'ag_cv', 'ag_analiz', 'ag_hafiza'])}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'n8n', ad: '4. n8n Akışlar', odak: 'n8n', kam: 'n8n',
+      yan: () => `
+        <span class="rozet" style="border-color:#e11d48">Sabit Otomasyon</span>
+        <h2 class="panel-h2">n8n İş Akışları ve Zamanlama</h2>
+        <p class="panel-p">Tekrarlı işleri (ilan toplama, paket hazırlama, sağlık kontrolü) yapay zekâ kotası harcamadan yürütür. Günlük zamanlama akışı varsayılan kapalıdır.</p>
+        <div class="bolum-bas">Akışlar</div>
+        ${ogeListesi(['n8n_kesif', 'n8n_paket', 'n8n_zaman', 'n8n_saglik'])}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'araclar', ad: '5. Araçlar & Veri', odak: 'araclar', kam: 'araclar',
+      yan: () => `
+        <span class="rozet" style="border-color:#10b981">Deterministik Çekirdek</span>
+        <h2 class="panel-h2">İlan, CV/PDF ve İzole Birimler</h2>
+        <p class="panel-p">Uydurma engelli CV PDF derleme, kanıtlı yabancı öğrenci filtresi ve formül korumalı üniversite CSV’si dış portu olmayan ayrı konteynerlerde çalışır.</p>
+        <div class="bolum-bas">Servisler ve depolama</div>
+        ${ogeListesi(['ar_ilan', 'ar_cv', 'vr_birim', 'vr_oturum'])}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'akislar', ad: 'Etkileşim akışı', odak: 'akislar', kam: 'akislar',
+      yan: () => `
+        <span class="rozet" style="border-color:#f59e0b">Canlı 3B Senaryolar</span>
+        <h2 class="panel-h2">Uçtan Uca 4 Çalışma Akışı</h2>
+        <p class="panel-p">Bir senaryoyu başlatın; 3B sahnede verinin, ajanların ve insan onayı kapısının nasıl çalıştığını adım adım izleyin.</p>
+        ${oynatButonu('ak_kesif',  '10 adım')}
+        ${oynatButonu('ak_profil', '7 adım')}
+        ${oynatButonu('ak_sohbet', '6 adım')}
+        ${oynatButonu('ak_baglan', '6 adım')}
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'kurulum', ad: 'Nasıl kuruldu?', odak: 'hepsi', kam: 'hepsi',
+      yan: () => `
+        <span class="rozet">Tam Docker Kurulumu</span>
+        <h2 class="panel-h2">Çakışmasız Yerel Kurulum</h2>
+        <p class="panel-p">Bilgisayara hiçbir Python, Node veya TeX Live paketi kurulmadan yalnızca Docker Compose ile 5 izole konteyner olarak çalışır.</p>
+        <div class="kv">
+          <div class="kv-satir"><div class="kv-k">Panel adresi</div><div class="kv-v">http://127.0.0.1:3010 (diğer projelerle çakışmaz)</div></div>
+          <div class="kv-satir"><div class="kv-k">n8n adresi</div><div class="kv-v">http://127.0.0.1:5688 (4 akış etkin, zamanlama kapalı)</div></div>
+          <div class="kv-satir"><div class="kv-k">Veri izolasyonu</div><div class="kv-v">4 ayrı kariyer-ajansi-v2_* Docker birimi</div></div>
+        </div>
+        <details class="detay"><summary>Teknik ayrıntı (Docker komutları)</summary>
+          <div class="ic-detay">
+            <div>Başlatma: <code>cd KariyerOrkestra &amp;&amp; docker compose up -d --build --wait</code></div>
+            <div>n8n kurulum: <code>sh n8n/akis.sh ice-aktar</code></div>
+            <div>Antigravity ek dosyası: <code>COMPOSE_FILE=docker-compose.yml:orkestrator/compose.agy.yml</code></div>
+            <div>Doğrulama: <code>docker compose exec -T orkestrator python sozlesme/dogrula.py</code></div>
+          </div>
+        </details>
+        ${LEJANT_HTML}`
+    },
+    {
+      key: 'durum', ad: 'Durum & Sonraki Adım', odak: 'hepsi', kam: 'hepsi',
+      yan: () => `
+        <span class="rozet" style="border-color:#10b981">Güncel Durum · 2026-12-17</span>
+        <h2 class="panel-h2">Tamamlananlar ve Yeni Eklenebilecekler</h2>
+        <div class="durum-kart iyi">
+          <h4>Yerelde çalışır ve doğrulandı</h4>
+          <ul>
+            <li>5 V2 Docker konteyneri sağlıklı, 13 şema ve 17 servis testi geçiyor</li>
+            <li>Test (sahte) sağlayıcısı arayüzden tamamen kaldırıldı</li>
+            <li>Codex, Google Antigravity (1.5.32) ve Claude Code Docker içinde hazır</li>
+            <li>Onay Kutusu, PDF önizleme, Şefle Sohbet ve üniversite CSV aktif</li>
+          </ul>
+        </div>
+        <div class="durum-kart karar">
+          <h4>İsteğe bağlı sonraki geliştirmeler</h4>
+          <ul>
+            <li><strong>Telefondan erişim:</strong> Tailscale (özel VPN) veya Cloudflare Access ile parola korumalı dış bağlantı</li>
+            <li><strong>Mobil iyileştirme:</strong> Alt mobil menü, daha rahat PDF görünümü ve ana ekrana ekleme</li>
+            <li><strong>Yeni ilan platformları:</strong> Greenhouse, Ashby, Workable ve Teknokent firma listeleri</li>
+          </ul>
+        </div>
+        ${LEJANT_HTML}`
+    }
+  ];
+
+  function bilgiGoster(id) {
+    const b = BILGI[id];
+    if (!b) return;
+    let html = `<span class="rozet" style="border-color:${b.c}">${b.tur}</span>`;
+    html += `<h2 class="panel-h2">${b.t}</h2>`;
+    html += `<p class="panel-p">${b.ne}</p>`;
+
+    if (b.d && b.d.length) {
+      html += '<div class="kv">' + b.d.map(([k, v]) =>
+        `<div class="kv-satir"><div class="kv-k">${k}</div><div class="kv-v">${v}</div></div>`
+      ).join('') + '</div>';
+    }
+
+    if (b.ic && b.ic.length) {
+      html += '<div class="bolum-bas">İçindekiler</div><div class="cipler">' + b.ic.map(cid => {
+        const cb = BILGI[cid];
+        return `<button class="cip" type="button" data-sec="${cid}"><span class="nok" style="background:${cb.c}"></span>${cb.t}</button>`;
+      }).join('') + '</div>';
+    }
+
+    if (b.oyna && IZLER[b.oyna]) {
+      html += oynatButonu(b.oyna, IZLER[b.oyna].adim.length + ' adım');
+    }
+
+    if (b.tek && b.tek.length) {
+      html += `<details class="detay"><summary>Teknik ayrıntı</summary><div class="ic-detay">` +
+        b.tek.map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('') +
+        `</div></details>`;
+    }
+
+    html += LEJANT_HTML;
+    panelEl.innerHTML = html;
+    panelOlaylariBagla();
+  }
+
+  function hizliKartGoster(id) {
+    const b = BILGI[id];
+    if (!b) return;
+    hkBaslik.textContent = b.t;
+    hkNe.textContent = b.ne;
+    hkKv.innerHTML = (b.d || []).slice(0, 2).map(([k, v]) =>
+      `<div style="font-size:11.5px;margin:4px 0;color:#cbd5e1"><strong style="color:#9aa3c7">${k}:</strong> ${v}</div>`
+    ).join('');
+    hizliKart.classList.add('acik');
+  }
+
+  function panelOlaylariBagla() {
+    panelEl.querySelectorAll('[data-sec]').forEach(btn => {
+      btn.addEventListener('click', () => tikla(btn.dataset.sec));
+    });
+    panelEl.querySelectorAll('[data-oyna]').forEach(btn => {
+      btn.addEventListener('click', () => akisBaslat(btn.dataset.oyna));
+    });
+  }
+
+  /* =====================================================================
+     SEKMELER, SEÇİM VE ETKİLEŞİM
+     ===================================================================== */
+  function sekmeleriKur() {
+    SEKMELER.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'sekme';
+      btn.type = 'button';
+      btn.dataset.key = s.key;
+      btn.textContent = s.ad;
+      btn.addEventListener('click', () => sekmeSec(s.key));
+      sekmelerEl.appendChild(btn);
+    });
+  }
+
+  function sekmeSec(key, hashYaz = true) {
+    const s = SEKMELER.find(x => x.key === key) || SEKMELER[0];
+    aktifSekme = s.key;
+    akisDurdur(false);
+    secili = null;
+    hizliKart.classList.remove('acik');
+    odak = s.odak;
+    if (s.kam && KAM[s.kam]) hedef = { ...KAM[s.kam] };
+
+    sekmelerEl.querySelectorAll('.sekme').forEach(b => b.classList.toggle('aktif', b.dataset.key === s.key));
+    Object.values(kutular).forEach(el => { el.classList.remove('secili', 'soluk'); });
+    Object.values(gezegenler).forEach(el => el.classList.remove('secili'));
+
+    panelEl.innerHTML = s.yan();
+    panelOlaylariBagla();
+    if (hashYaz) {
+      try { history.replaceState(null, '', '#' + s.key); } catch (_) {}
+    }
+  }
+
+  function tikla(id) {
+    if (!BILGI[id]) return;
+    if (oyun && !id.startsWith('ak_')) akisDurdur(false);
+
+    secili = id;
+    Object.entries(kutular).forEach(([kid, el]) => {
+      el.classList.toggle('secili', kid === id);
+      el.classList.remove('soluk');
+    });
+    Object.entries(gezegenler).forEach(([gid, el]) => {
+      el.classList.toggle('secili', gid === id);
+    });
+
+    if (pos[id]) {
+      const [x, y, z] = pos[id];
+      hedef = {
+        fx: x, fy: y, fz: z,
+        zoom: Math.max(kam.zoom, 0.56),
+        rx: kam.rx, rz: kam.rz, lift: 20
+      };
+    }
+
+    bilgiGoster(id);
+    if (anaEl.classList.contains('panel-kapali')) {
+      hizliKartGoster(id);
+    }
+    if (id.startsWith('ak_') && IZLER[id]) {
+      akisBaslat(id);
+    }
+  }
+
+  function vurgula(id, on) {
+    if (kutular[id]) kutular[id].classList.toggle('vurgulu', on);
+  }
+
+  /* =====================================================================
+     CANLI ETKİLEŞİM AKIŞI & PARABOLİK KUYRUKLU YILDIZ
+     ===================================================================== */
+  function akisBaslat(key) {
+    const iz = IZLER[key];
+    if (!iz) return;
+    oyun = { key, idx: 0, t: 0, kuyruk: [], baslangic: performance.now() };
+    odak = 'oyun';
+    donuyor = false;
+    donBtn.classList.remove('aktif');
+    oyunBari.classList.add('acik');
+    adimUygula(0);
+  }
+
+  function adimUygula(idx) {
+    if (!oyun) return;
+    const iz = IZLER[oyun.key];
+    const [nid, metin] = iz.adim[idx];
+    secili = nid;
+    oyunSay.textContent = `${idx + 1} / ${iz.adim.length}`;
+    oyunMetin.textContent = metin;
+    Object.entries(kutular).forEach(([kid, el]) => {
+      el.classList.toggle('secili', kid === nid);
+      el.classList.toggle('soluk', !el.classList.contains('slab') && kid !== nid);
+    });
+    Object.entries(gezegenler).forEach(([gid, el]) => el.classList.toggle('secili', gid === nid));
+
+    if (pos[nid]) {
+      const [x, y, z] = pos[nid];
+      hedef = { fx: x, fy: y, fz: z, zoom: 0.44, rx: 48, rz: kam.rz, lift: 24 };
+    }
+  }
+
+  function akisDurdur(paneleDon = true) {
+    if (!oyun) return;
+    oyun = null;
+    oyunBari.classList.remove('acik');
+    iCtx.clearRect(0, 0, izCanvas.width, izCanvas.height);
+    Object.values(kutular).forEach(el => el.classList.remove('soluk', 'secili'));
+    Object.values(gezegenler).forEach(el => el.classList.remove('secili'));
+    if (paneleDon) {
+      const s = SEKMELER.find(x => x.key === aktifSekme) || SEKMELER[0];
+      odak = s.odak;
+      secili = null;
+    }
+  }
+
+  function noktaEkran(id) {
+    const et = etiketler.find(x => x.id === id);
+    if (!et) return null;
+    const r = et.anchor.getBoundingClientRect();
+    const vr = viewport.getBoundingClientRect();
+    return [r.left - vr.left, r.top - vr.top];
+  }
+
+  function ilerlet(dt) {
+    if (!oyun) return;
+    const iz = IZLER[oyun.key];
+    oyun.t += dt / 2.05;
+    if (oyun.t >= 1) {
+      oyun.t = 0;
+      oyun.idx++;
+      if (oyun.idx >= iz.adim.length) {
+        oyun.idx = 0;
+        oyun.kuyruk = [];
+      }
+      adimUygula(oyun.idx);
+    }
+  }
+
+  function izCiz() {
+    iCtx.clearRect(0, 0, izCanvas.width, izCanvas.height);
+    if (!oyun) return;
+    const iz = IZLER[oyun.key];
+    const curr = iz.adim[oyun.idx][0];
+    const next = iz.adim[(oyun.idx + 1) % iz.adim.length][0];
+    const p1 = noktaEkran(curr);
+    const p2 = noktaEkran(next);
+    if (!p1 || !p2) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const t = oyun.t;
+    const x = p1[0] + (p2[0] - p1[0]) * t;
+    const yay = Math.sin(t * Math.PI) * 52;
+    const y = p1[1] + (p2[1] - p1[1]) * t - yay;
+
+    oyun.kuyruk.push([x, y]);
+    if (oyun.kuyruk.length > 26) oyun.kuyruk.shift();
+
+    iCtx.save();
+    iCtx.scale(dpr, dpr);
+    for (let i = 1; i < oyun.kuyruk.length; i++) {
+      const a = oyun.kuyruk[i - 1], b = oyun.kuyruk[i];
+      const frac = i / oyun.kuyruk.length;
+      iCtx.strokeStyle = `rgba(251,191,36,${(frac * 0.92).toFixed(2)})`;
+      iCtx.lineWidth = 1.5 + frac * 5.5;
+      iCtx.lineCap = 'round';
+      iCtx.beginPath();
+      iCtx.moveTo(a[0], a[1]);
+      iCtx.lineTo(b[0], b[1]);
+      iCtx.stroke();
+    }
+    const g = iCtx.createRadialGradient(x, y, 1, x, y, 16);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, 'rgba(251,191,36,.95)');
+    g.addColorStop(1, 'rgba(245,158,11,0)');
+    iCtx.fillStyle = g;
+    iCtx.beginPath();
+    iCtx.arc(x, y, 16, 0, Math.PI * 2);
+    iCtx.fill();
+    iCtx.restore();
+  }
+
+  /* =====================================================================
+     PARALAKS 2B YILDIZ ALANI
+     ===================================================================== */
+  const yildizVeri = [];
+  function yildizlariHazirla() {
+    let s = 9187;
+    const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    for (let i = 0; i < 190; i++) {
+      yildizVeri.push({
+        x: r(), y: r(),
+        boy: 0.6 + r() * 1.7,
+        kat: 0.25 + r() * 0.85,
+        par: 0.25 + r() * 0.7,
+        faz: r() * Math.PI * 2
+      });
+    }
+  }
+
+  function yildizCiz(now) {
+    const dpr = window.devicePixelRatio || 1;
+    const cw = yildizCanvas.width / dpr;
+    const ch = yildizCanvas.height / dpr;
+    yCtx.clearRect(0, 0, yildizCanvas.width, yildizCanvas.height);
+    yCtx.save();
+    yCtx.scale(dpr, dpr);
+    const ox = kam.rz * 1.4;
+    const oy = (kam.rx - 50) * 1.6;
+    for (const st of yildizVeri) {
+      let sx = (st.x * cw + ox * st.kat) % cw;
+      let sy = (st.y * ch + oy * st.kat) % ch;
+      if (sx < 0) sx += cw;
+      if (sy < 0) sy += ch;
+      const a = st.par * (0.7 + 0.3 * Math.sin(now * 0.0014 + st.faz));
+      yCtx.fillStyle = `rgba(226,232,255,${a.toFixed(2)})`;
+      yCtx.beginPath();
+      yCtx.arc(sx, sy, st.boy, 0, Math.PI * 2);
+      yCtx.fill();
+    }
+    yCtx.restore();
+  }
+
+  /* =====================================================================
+     ETİKET YOĞUNLUĞU KONTROLÜ (LOD) & İZDÜŞÜM
+     ===================================================================== */
+  function gorunur(o) {
+    if (odak === 'oyun') {
+      if (o.id === secili) return true;
+      if (o.tur === 'gezegen') return true;
+      return false;
+    }
+    if (odak === 'hepsi') {
+      if (o.id === secili) return true;
+      return o.lvl === 1;
+    }
+    if (o.tur === 'gezegen') return true;
+    if (o.tur === 'bolge') return o.id === odak;
+    if (o.reg === odak) return true;
+    if (o.id === secili) return true;
+    return false;
+  }
+
+  function etiketleriGuncelle() {
+    const vr = viewport.getBoundingClientRect();
+    for (const o of etiketler) {
+      const acik = gorunur(o);
+      o.el.classList.toggle('gizli', !acik);
+      o.el.classList.toggle('secili', o.id === secili);
+      if (!acik) continue;
+      const r = o.anchor.getBoundingClientRect();
+      o.el.style.left = (r.left - vr.left) + 'px';
+      o.el.style.top = (r.top - vr.top) + 'px';
+    }
+  }
+
+  /* =====================================================================
+     FARE / TEKERLEK / KLAVYE KONTROLLERİ
+     ===================================================================== */
+  let suruk = null;
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#hizliKart, #oyunBari, .araclar, .etiket, .gezegen, .kutu')) return;
+    hedef = null;
+    donuyor = false;
+    donBtn.classList.remove('aktif');
+    suruk = {
+      x: e.clientX, y: e.clientY,
+      kaydir: e.shiftKey || e.button === 2,
+      rx: kam.rx, rz: kam.rz, fx: kam.fx, fy: kam.fy,
+      hareket: false
+    };
+    viewport.classList.add('surukle');
+    viewport.setPointerCapture(e.pointerId);
+  });
+
+  viewport.addEventListener('pointermove', (e) => {
+    if (!suruk) return;
+    const dx = e.clientX - suruk.x;
+    const dy = e.clientY - suruk.y;
+    if (Math.hypot(dx, dy) > 4) suruk.hareket = true;
+    if (suruk.kaydir) {
+      const rad = -kam.rz * Math.PI / 180;
+      const s = 1 / kam.zoom;
+      const wx = (dx * Math.cos(rad) - dy * Math.sin(rad)) * s;
+      const wy = (dx * Math.sin(rad) + dy * Math.cos(rad)) * s;
+      kam.fx = suruk.fx - wx;
+      kam.fy = suruk.fy - wy;
+    } else {
+      kam.rz = suruk.rz + dx * 0.28;
+      kam.rx = Math.max(12, Math.min(85, suruk.rx - dy * 0.26));
+    }
+  });
+
+  viewport.addEventListener('pointerup', () => {
+    if (suruk && !suruk.hareket) {
+      secili = null;
+      hizliKart.classList.remove('acik');
+      Object.values(kutular).forEach(el => el.classList.remove('secili'));
+      Object.values(gezegenler).forEach(el => el.classList.remove('secili'));
+    }
+    suruk = null;
+    viewport.classList.remove('surukle');
+  });
+
+  viewport.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    hedef = null;
+    const carpan = e.deltaY > 0 ? 0.91 : 1.1;
+    kam.zoom = Math.max(0.12, Math.min(1.8, kam.zoom * carpan));
+  }, { passive: false });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      akisDurdur(true);
+      secili = null;
+      hizliKart.classList.remove('acik');
+      Object.values(kutular).forEach(el => el.classList.remove('secili', 'soluk'));
+      Object.values(gezegenler).forEach(el => el.classList.remove('secili'));
+    }
+  });
+
+  panelBtn.addEventListener('click', () => {
+    const kapali = anaEl.classList.toggle('panel-kapali');
+    panelBtn.textContent = kapali ? '◂ Bilgi paneli' : 'Paneli gizle ▸';
+    if (!kapali) hizliKart.classList.remove('acik');
+    setTimeout(boyutla, 260);
+  });
+
+  hkKapat.addEventListener('click', () => hizliKart.classList.remove('acik'));
+  hkPanelAc.addEventListener('click', () => {
+    anaEl.classList.remove('panel-kapali');
+    panelBtn.textContent = 'Paneli gizle ▸';
+    hizliKart.classList.remove('acik');
+    setTimeout(boyutla, 260);
+  });
+
+  oyunDur.addEventListener('click', () => akisDurdur(true));
+
+  donBtn.addEventListener('click', () => {
+    donuyor = !donuyor;
+    donBtn.classList.toggle('aktif', donuyor);
+    if (donuyor) hedef = null;
+  });
+
+  sifirlaBtn.addEventListener('click', () => {
+    donuyor = false;
+    donBtn.classList.remove('aktif');
+    hedef = { ...(KAM[aktifSekme] || KAM.hepsi) };
+  });
+
+  function boyutla() {
+    const r = viewport.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    for (const c of [yildizCanvas, izCanvas]) {
+      c.width = Math.max(1, Math.floor(r.width * dpr));
+      c.height = Math.max(1, Math.floor(r.height * dpr));
+    }
+  }
+  window.addEventListener('resize', boyutla);
+
+  /* =====================================================================
+     ANA DÖNGÜ (requestAnimationFrame)
+     ===================================================================== */
+  let sonZaman = performance.now();
+  function dongu(now) {
+    const dt = Math.min(0.05, (now - sonZaman) / 1000);
+    sonZaman = now;
+
+    if (donuyor) kam.rz += dt * 9;
+    if (hedef) {
+      const k = 1 - Math.exp(-dt * 6.5);
+      let fark = 0;
+      for (const prop of ['fx', 'fy', 'fz', 'zoom', 'rx', 'rz', 'lift']) {
+        const d = hedef[prop] - kam[prop];
+        kam[prop] += d * k;
+        fark += Math.abs(d);
+      }
+      if (fark < 0.08) { Object.assign(kam, hedef); hedef = null; }
+    }
+
+    world.style.setProperty('--rx', kam.rx.toFixed(2) + 'deg');
+    world.style.setProperty('--rz', kam.rz.toFixed(2) + 'deg');
+    world.style.setProperty('--zoom', kam.zoom.toFixed(4));
+    world.style.setProperty('--lift', kam.lift.toFixed(1) + 'px');
+    world.style.setProperty('--tx', (MERKEZ[0] - kam.fx).toFixed(1) + 'px');
+    world.style.setProperty('--ty', (MERKEZ[1] - kam.fy).toFixed(1) + 'px');
+    world.style.setProperty('--tz', (-kam.fz).toFixed(1) + 'px');
+
+    ilerlet(dt);
+    yildizCiz(now);
+    etiketleriGuncelle();
+    izCiz();
+
+    requestAnimationFrame(dongu);
+  }
+
+  /* BAŞLAT */
+  yildizlariHazirla();
+  sahneyiKur();
+  sekmeleriKur();
+  boyutla();
+
+  const ilkHash = (location.hash || '').replace('#', '');
+  sekmeSec(SEKMELER.some(s => s.key === ilkHash) ? ilkHash : 'hepsi', false);
+  requestAnimationFrame(dongu);
+})();
+</script>
+</body>
+</html>

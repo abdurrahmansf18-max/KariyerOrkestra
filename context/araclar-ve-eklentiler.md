@@ -79,6 +79,7 @@ Plugin, Hook ve CLI araçları kullanıcı onayıyla buraya eklenir.
 | `ssh` | CLI | Kullanıcı bilgisayarı → `kariyerorkestra-cloud` | Bulut sunucu erişimi, `8765` web paneli tüneli ve `ajan.sock` yönlendirmesi | Sadece bu proje | aktif |
 | `codex` / `agy` | CLI | Kullanıcı bilgisayarı (isteğe bağlı · `staj_ajan_istemci.py`) | Resmî yerel abonelik CLI'larını SSH soket köprüsüyle V1 paneline bağlama | Sadece bu proje | isteğe bağlı / yapılandırılabilir |
 | `codex` ve `claude` | CLI | Bulutta V2 orkestrator Docker imajı | Sağlayıcı adaptörleri, gerçek oturum kullanıcıya ait | Sadece bu proje | Sürüm denetimi geçti |
-| `agy` | CLI | V2 orkestrator, isteğe bağlı `compose.agy.yml` | Antigravity adaptörü | Sadece bu proje | İkili kurulu değil, sözleşme sınandı |
+| `agy` | CLI | V2 orkestrator, `orkestrator/compose.agy.yml` (`AGY_BINARY`, salt okunur) | Google Antigravity adaptörü (`1.5.32`, `--no-browser` giriş ve kota) | Sadece bu proje | aktif (yerel Docker) |
+| `cloudflared` | Docker servisi | `KariyerOrkestra/tunel/compose.yml` (`cloudflare/cloudflared:latest`) | Şifre korumalı panel için izole Cloudflare HTTPS tüneli (mobil erişim) | Sadece bu proje | aktif (yerel Docker) |
 | `n8n` | CLI ve servis | Bulut, `n8n/compose.yml` | Beş sabit akış | Sadece bu proje | 2.50.14, zamanlama kapalı |
 | Chromium ve Playwright Core | Tarayıcı testi | Bulut, `panel/tests/Dockerfile` | İzole panel kabulü | Sadece bu proje | aktif |

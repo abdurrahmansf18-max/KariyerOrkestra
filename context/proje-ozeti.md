@@ -60,7 +60,13 @@ Yazılım stajı ve giriş seviyesi iş arayan adayların:
 *Son güncelleme: 2026-12-17*
 
 - **Çalışan V1 tabanı (bulutta canlı ve `main` dalında arşivlenmiş):** Buluttaki (`kariyerorkestra-cloud`) ilk V1 web paneli Docker Compose üzerinde çalışmaya devam ediyor (`127.0.0.1:8765`, `/health -> {"durum":"hazir"}`, `origin/main` `cbf3fc3`).
-- **Yeni V2 Kariyer Ajansı (Faz 0–6 geliştirme ve tam yığın kurulumu tamamlandı):** Bulutta `/workspace/KariyerOrkestra/KariyerOrkestra` kökünde (`origin/feat/kariyer-ajansi-v2`, `bc89c08`) 4 katmanlı Kariyer Ajansı kuruldu ve 5 V2 servisi sağlıklı çalışıyor (`kariyer-ajansi-v2-panel-1` `127.0.0.1:3000`, `kariyer-ajansi-v2-n8n-1` `127.0.0.1:5678`, `orkestrator`, `cv-profil`, `ilan-servisi`).
+- **Yeni V2 Kariyer Ajansı (yerel Docker'a taşındı ve sertleştirildi — 2026-12-17):** `feat/kariyer-ajansi-v2` dalı yerel çalışma alanındaki `KariyerOrkestra/` altına çekildi ve mevcut `sosyal-medya-ajans-otomasyonu` konteynerleriyle (`3000`/`5678`) çakışmadan **6 konteynerle** ayağa kaldırıldı (`kariyer-ajansi-v2-panel-1` `127.0.0.1:3010`, `kariyer-ajansi-v2-n8n-1` `127.0.0.1:5688`, `kariyer-ajansi-v2-tunel-1` Cloudflare Tunnel, `orkestrator`, `cv-profil`, `ilan-servisi`).
+- **Gerçek sağlayıcılar & güvenlik yükseltmeleri (2026-12-17):**
+  - `Test` (`sahte`) sağlayıcısı arayüz ve normal çalışma zamanından tamamen kaldırıldı; yalnızca **OpenAI Codex**, **Google Antigravity (`1.5.32`, `compose.agy.yml` + `--no-browser` giriş + hesap değişiminde otomatik çıkış)** ve **Claude Code** sunuluyor.
+  - Panel önüne **şifreli yönetici girişi** (`/giris`, HMAC-SHA256 `HttpOnly` oturum çerezi, hatalı deneme hız sınırı, çift katmanlı API/middleware koruması ve mobil iyileştirmeler) eklendi.
+  - Telefondan güvenli dış erişim için izole **`cloudflare/cloudflared`** konteyneri (`tunel/compose.yml` Quick Tunnel + isteğe bağlı `tunel/compose.token.yml` kalıcı domain) kuruldu; tünel yalnızca şifre korumalı `panel:3000` servisine bağlanır (`n8n` ve iç servisler dışarıya kapalıdır).
+  - İlan kaynakları **Dreamwork TR** ve **Lever** yanında resmî salt okunur **Greenhouse**, **Ashby**, **Workable** ve isteğe bağlı **Remotive** (uzaktan yazılım staj/junior) platformlarıyla genişletildi (`ilan-servisi` 8/8, `cv-profil` 5/5, `orkestrator` 5/5 birim testi ve 13 şema geçti).
+  - Güncel V2 mimarisi için etkileşimli 3B görsel `ciktilar/sistem-mimarisi-3d-2026-12-17.html` üretildi.
 - **Bulut geliştirme ortamı (`kariyerorkestra-cloud`):** 5 CPU, 30 GB boş RAM, 21 GB boş disk (%66 dolu — güvenli önbellek temizliği sonrası), Docker 29.9.2 ve Compose v2.40.3. Dolu sistem portlarına (`8000`, `8001`, `8080`, `8081`, `8082`, `8085`) bağlanılmadı; yalnızca `127.0.0.1:3000` (V2 panel), `127.0.0.1:5678` (V2 n8n) ve `127.0.0.1:8765` (V1) yerel portları açık.
 - **Faz 0 geçti** (2026-12-16, `f2bbb3f`, push doğrulandı): `sozlesme/` içinde 13 Draft 2020-12 şeması, sentetik örnekler, Dockerfile, README ve doğrulayıcı var (`13 şema, 13 dosya, 16 kayıt geçerli`).
 - **Faz 1 geçti** (2026-12-16, `7611447` ve `587c0f5`, push doğrulandı): `araclar/cv-profil` (5 birim testi OK) ve `araclar/ilan-servisi` (7 birim testi OK) izole servislere ayrıldı; eski web/MCP/Lever gönderim/masaüstü bağımlılıkları V2 dalından çıkarıldı.
@@ -75,8 +81,8 @@ Yazılım stajı ve giriş seviyesi iş arayan adayların:
 
 - **GitHub deposu:** `https://github.com/abdurrahmansf18-max/KariyerOrkestra.git` (`main` + `feat/kariyer-ajansi-v2`)
 - **Referans mimari deposu:** `https://github.com/abdurrahmansf18-max/sosyal-medya-ajans-otomasyonu`
-- **Yerel çalışma alanı (hafıza şablonu — `main` dalı):** `/home/abdurrahman/Desktop/projects/Kariyer_orkestra` (`CLAUDE.md`, `AGENTS.md`, `context/`, `ciktilar/`, `.agents/`, `.claude/`)
-- **Bulut çalışma alanı (V2 kodu — `feat/kariyer-ajansi-v2`):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
-- **VS Code Remote SSH:** `code --new-window --remote ssh-remote+kariyerorkestra-cloud /workspace/KariyerOrkestra/KariyerOrkestra`
-- **Yeni V2 Panel ve n8n tüneli:** `ssh -N -L 127.0.0.1:3000:127.0.0.1:3000 -L 127.0.0.1:5678:127.0.0.1:5678 kariyerorkestra-cloud` → Panel `http://127.0.0.1:3000`, n8n `http://127.0.0.1:5678`
+- **Yerel çalışma alanı (`main` + `feat/kariyer-ajansi-v2`):** `/home/abdurrahman/Desktop/projects/Kariyer_orkestra` (`CLAUDE.md`, `AGENTS.md`, `context/`, `ciktilar/`, `.agents/`, `.claude/`, ve V2 uygulama kodu `KariyerOrkestra/`)
+- **Yerel V2 Panel ve n8n adresleri:** Panel `http://127.0.0.1:3010` *(şifreli giriş: `/giris`)* · n8n `http://127.0.0.1:5688` · Cloudflare Tunnel konteyneri `kariyer-ajansi-v2-tunel-1`
+- **Güncel 3B Sistem Mimarisi:** `ciktilar/sistem-mimarisi-3d-2026-12-17.html`
+- **Bulut çalışma alanı (arşiv/önceki ortam):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
 - **Eski canlı V1 web paneli ve tüneli:** `http://127.0.0.1:8765/` (`ssh -N -L 8765:127.0.0.1:8765 kariyerorkestra-cloud`)
