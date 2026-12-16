@@ -17,17 +17,16 @@
 - **Bulut çalışma alanı:** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra` (mevcut uygulama kodu `/workspace/KariyerOrkestra/KariyerOrkestra` altında).
 - **Mevcut canlı V1 tabanı:** `main` dalındaki `cbf3fc3` commit'i (`364427f` V1 web uygulaması + `2a71aa2` hafıza şablonu).
 
-### 1.3 Kodlama Ajanının İlk 5 Hazırlık Adımı (Kod Yazmadan Önce)
-1. Buluttaki `/workspace/KariyerOrkestra` reposunda mevcut sparse-checkout'u genişletip proje hafızasını yerel olarak oku:
-   ```bash
-   cd /workspace/KariyerOrkestra
-   git fetch origin
-   git sparse-checkout add /CLAUDE.md /AGENTS.md /context/
-   ```
-2. `CLAUDE.md`, `context/README.md`, `context/proje-ozeti.md`, `context/kurallar-ve-sinirlar.md`, `context/kararlar.md` ve `context/hedefler.md` dosyalarını tamamen oku.
-3. Çalışan V1 veri klasörüne (`CVO_DATA_DIR`) ve `.env.v1` dosyasına **dokunma / silme / commit etme**. Geçiş öncesi gerekirse yedek al.
-4. `origin/main` üzerinden yeni bir geliştirme dalı aç (ör. `feat/kariyer-ajansi-v2`); doğrudan `main` üzerine zorla push yapma.
-5. `sosyal-medya-ajans-otomasyonu` deposunun `docker-compose.yml`, `sozlesme/README.md`, `orkestrator/README.md` ve `ajans/README.md` dosyalarını yapısal referans olarak kontrol et (ancak orkestrayı Claude Code'a kilitleme — bkz. Bölüm 4.2).
+### 1.3 Kodlama Ajanının Başlangıç Durumu (Ön Temizlik Tamamlandı)
+> **Hazır durum (`2026-12-16`):** Aşağıdaki hazırlıkların çoğu bulutta **önceden yapılmıştır**:
+> - Buluttaki eski kullanılmayan Docker konteyneri, 6 eski imaj, sahipsiz ara imajlar ve 4.66 GB build cache temizlendi (disk: **49 GB boş / %19 dolu**).
+> - `/workspace/KariyerOrkestra` deposunda `CLAUDE.md`, `AGENTS.md` ve `context/` görünür yapıldı (`sparse-checkout`) ve **`feat/kariyer-ajansi-v2`** dalı hazırlandı.
+> - Ölü Claude Code eklenti klasörleri (`.claude-plugin/`, `cv-orkestra/.claude-plugin/`, `.mcp.json`, `agents/`, `commands/`, `hooks/`, `skills/`) bu dalda temizlendi.
+
+Kodlamaya başlamadan önce yalnızca şu 3 kontrolü yap:
+1. `/workspace/KariyerOrkestra` içinde `feat/kariyer-ajansi-v2` dalında olduğunu (`git status -sb`) doğrula; `CLAUDE.md`, `context/README.md` ve bu yol haritasını tamamen oku.
+2. Çalışan canlı V1 konteynerine (`kariyerorkestra-v1-web-1`), `.env.v1` dosyasına ve canlı veri klasörüne (`CVO_DATA_DIR`) **dokunma / silme / commit etme**.
+3. `sosyal-medya-ajans-otomasyonu` deposunun `docker-compose.yml`, `sozlesme/README.md`, `orkestrator/README.md` ve `ajans/README.md` dosyalarını yapısal referans olarak incele (ancak orkestrayı Claude Code'a kilitleme — bkz. Bölüm 4.2) ve doğrudan **Faz 0**'dan (`sozlesme/`) başla.
 
 ---
 
@@ -39,7 +38,7 @@
 |---|---|---|
 | **CPU** | 5 çekirdek | Panel + Orkestratör + n8n + Araçlar + minimal TeX Live için yeterli. |
 | **RAM** | 33 GB toplam / **30 GB boş** | Tüm 4 katmanlı Docker yığını rahatça çalışır. |
-| **Disk** | 63 GB toplam / 39 GB dolu / **21 GB boş (%65)** | **Kritik dikkat:** Çok-aşamalı (multi-stage) küçük Docker imajları kullan; `texlive-full` (~5 GB) kesinlikle yasak. Kullanılmayan eski imaj/konteynerleri (ör. durmuş `kariyerorkestra-dev:local`) kullanıcı onayıyla temizleyip disk bütçesini izle. |
+| **Disk** | 63 GB toplam / 11 GB dolu / **49 GB boş (%19)** *(ön temizlikle 28 GB açıldı)* | Çok-aşamalı (multi-stage) küçük Docker imajları kullan; `texlive-full` (~5 GB) kesinlikle yasak. Yeni derlemelerde gereksiz ara imaj biriktirme. |
 | **Docker & Compose** | Docker `29.9.2`, Compose `v2.40.3` | Compose `include:` sözdizimini (v2.20+) tam destekler. |
 | **Dolu Host Portları** | `22`, `1040`, `8000`, `8001`, `8080`, `8081`, `8082`, `8085`, `31460` *(sistem/ajan servisleri)* ve `8765` *(mevcut V1 web)* | **KRİTİK:** Yeni servisler host'ta **asla `8000`, `8001`, `8080`, `8081`, `8082`, `8085` portlarına bağlanmamalıdır!** Orkestratör ve tüm `araclar/*` servisleri yalnızca **Docker iç ağında** konuşur (host'a port açılmaz). |
 | **Güvenli Host Portları** | Yalnızca `127.0.0.1` üzerine: **Panel** (`${PANEL_PORT:-3000}`, V1 kapatılıp geçiş tamamlanınca `8765` yapılabilir) ve **n8n** (`${N8N_PORT:-5678}`) | Tüm dış erişim SSH tüneli (`ssh -N -L 8765:127.0.0.1:8765 ...` / `-L 5678:127.0.0.1:5678`) veya VS Code Remote port yönlendirmesiyle yapılır. |
@@ -63,18 +62,16 @@ Mevcut kod tabanı `/workspace/KariyerOrkestra/KariyerOrkestra` altındadır. **
 | `staj_ajan_istemci.py` içindeki `codex_metadata()` ve `agy_metadata()` mantığı | Codex App Server ve Google Antigravity CLI'dan **otomatik model listesi, düşünme seviyesi (efor), 5 saatlik/haftalık kalan kota** okuma ve hesap değiştirme | `orkestrator/` içindeki **Tak-Çıkar Sağlayıcı Adaptörleri** (`codex` ve `agy` adaptörleri — artık yerel bilgisayar köprüsü değil, doğrudan Docker içinde!) |
 | `testler/test_iskelet.py`, `test_akis.py`, `test_staj_web.py` içindeki çekirdek testler | Profil doğrulama, CV uydurma engeli, dedup, yabancı koşul kanıtı, CSV formül koruması testleri | Yeni `araclar/` ve `orkestrator/` test paketlerine uyarlanır |
 
-### 3.2 Tamamen Kaldır (Gereksiz Yük ve Karmaşa)
-- `cv-orkestra/.claude-plugin/`, `.claude-plugin/` (eski Claude Code eklenti paketi)
-- `cv-orkestra/agents/` (eski 9 alt ajan — yerine `ajans/SEF.md` + 5 sade `.md` uzman rol gelecek)
-- `cv-orkestra/commands/` (eski slash komutları)
-- `cv-orkestra/hooks/` + `hooklar.py` (Claude Code'a özel hook)
-- `planlama.py` (Windows PowerShell Görev Zamanlayıcı — yerine `n8n` zamanlama gelecek)
-- `gmail.py` ve `kurulum.py` (Windows `keyring` + `gmailmcp` — kapsam dışı)
-- `sunucu.py` ve `.mcp.json` (eski tek-ajan MCP sunucusu)
-- `staj_gonderim.py` (yalnızca yazılı izinli Lever işveren panosuna özel dar form gönderimi — yerine Onay Kutusundan hazır başvuru paketi + takip ekranı gelecek)
-- `staj_ajan_yerel.py` ve kullanıcı bilgisayarından çalıştırılan yerel köprü (`staj_ajan_istemci.py` soket/SSH köprü kısmı)
+### 3.2 Kaldırılacaklar (Gereksiz Yük ve Karmaşa)
+- ~~`cv-orkestra/.claude-plugin/`, `.claude-plugin/`, `.mcp.json`, `agents/`, `commands/`, `hooks/`, `skills/`~~ → **`feat/kariyer-ajansi-v2` dalında ön temizlikle kaldırıldı.**
+- `hooklar.py` (eski Claude Code hook kodu — Faz 1'de kaldırılır)
+- `planlama.py` (Windows PowerShell Görev Zamanlayıcı — yerine `n8n` zamanlama gelecek, Faz 1'de kaldırılır)
+- `gmail.py` ve `kurulum.py` (Windows `keyring` + `gmailmcp` — kapsam dışı, Faz 1'de kaldırılır)
+- `sunucu.py` (eski tek-ajan MCP sunucusu — Faz 1'de kaldırılır)
+- `staj_gonderim.py` (yalnızca yazılı izinli Lever işveren panosuna özel dar form gönderimi — yerine Onay Kutusundan hazır başvuru paketi + takip ekranı gelecek, Faz 1'de kaldırılır)
+- `staj_ajan_yerel.py` ve kullanıcı bilgisayarından çalıştırılan yerel köprü (`staj_ajan_istemci.py` içindeki `codex_metadata`/`agy_metadata` Faz 2'de Docker sağlayıcılarına taşındıktan sonra kaldırılır)
 - Yarı manuel "Markdown görev indir → başka ajanda çalıştır → JSON yapıştır" akışı
-- `staj_web.py` + `web_sablonlari/` (eski ham HTML ekranlar — yeni Next.js `panel/` tamamen devreye alınıp doğrulandıktan sonra kaldırılır)
+- `staj_web.py` + `web_sablonlari/` (eski ham HTML ekranlar — yeni Next.js `panel/` Faz 5'te devreye alınıp doğrulandıktan sonra kaldırılır)
 
 ---
 
