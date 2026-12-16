@@ -57,18 +57,26 @@ Yazılım stajı ve giriş seviyesi iş arayan adayların:
 
 ## Mevcut durum
 
-*Son güncelleme: 2026-12-16*
+*Son güncelleme: 2026-12-17*
 
-- **Çalışan V1 tabanı (bulutta canlı ve `main` dalında arşivlenmiş):** Buluttaki (`kariyerorkestra-cloud`) ilk V1 web paneli Docker Compose üzerinde çalışıyor (`127.0.0.1:8765`, `/health -> {"durum":"hazir"}`, 148 test geçti) ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirildi.
-- **Yeni yön kararı ve yol haritası hazır (uygulamaya henüz başlanmadı):** Mevcut V1'deki gereksiz/karmaşık parçaların temizlenip projenin `sosyal-medya-ajans-otomasyonu` modelindeki **4 katmanlı Kariyer Ajansı** yapısına dönüştürülmesi onaylandı. Başka bir kodlama ajanına (Codex) doğrudan devredilebilecek 6 fazlı tam uygulama planı ve bulut ortamı denetimi `context/kariyer-ajansi-yol-haritasi.md` dosyasına işlendi.
-- **Bulut geliştirme ortamı uygunluğu (`kariyerorkestra-cloud`):** 5 CPU, 30 GB boş RAM, 49 GB boş disk (%19 dolu — ön temizlikle 28 GB açıldı), Docker 29.9.2 ve Compose v2.40.3 ile hedef mimariye hazırdır; dolu host portları (`8000`, `8001`, `8080`, `8081`, `8082`, `8085` kesinlikle kullanılmamalı) ve headless bulut giriş akışı kısıtlarına uyulmalıdır. Bulut çalışma alanı `feat/kariyer-ajansi-v2` dalında, `context/` görünür ve ölü Claude eklenti klasörleri temizlenmiş hâlde doğrudan geliştirme başlangıcına hazırdır.
-- **Sıradaki aşama:** Hazırlanan yol haritasını (`context/kariyer-ajansi-yol-haritasi.md`) kodlama ajanına (Codex) verip Faz 0'dan itibaren aşamalı geçişi başlatmak.
+- **Çalışan V1 tabanı (bulutta canlı ve `main` dalında arşivlenmiş):** Buluttaki (`kariyerorkestra-cloud`) ilk V1 web paneli Docker Compose üzerinde çalışmaya devam ediyor (`127.0.0.1:8765`, `/health -> {"durum":"hazir"}`, `origin/main` `cbf3fc3`).
+- **Yeni V2 Kariyer Ajansı (Faz 0–6 geliştirme ve tam yığın kurulumu tamamlandı):** Bulutta `/workspace/KariyerOrkestra/KariyerOrkestra` kökünde (`origin/feat/kariyer-ajansi-v2`, `bc89c08`) 4 katmanlı Kariyer Ajansı kuruldu ve 5 V2 servisi sağlıklı çalışıyor (`kariyer-ajansi-v2-panel-1` `127.0.0.1:3000`, `kariyer-ajansi-v2-n8n-1` `127.0.0.1:5678`, `orkestrator`, `cv-profil`, `ilan-servisi`).
+- **Bulut geliştirme ortamı (`kariyerorkestra-cloud`):** 5 CPU, 30 GB boş RAM, 21 GB boş disk (%66 dolu — güvenli önbellek temizliği sonrası), Docker 29.9.2 ve Compose v2.40.3. Dolu sistem portlarına (`8000`, `8001`, `8080`, `8081`, `8082`, `8085`) bağlanılmadı; yalnızca `127.0.0.1:3000` (V2 panel), `127.0.0.1:5678` (V2 n8n) ve `127.0.0.1:8765` (V1) yerel portları açık.
+- **Faz 0 geçti** (2026-12-16, `f2bbb3f`, push doğrulandı): `sozlesme/` içinde 13 Draft 2020-12 şeması, sentetik örnekler, Dockerfile, README ve doğrulayıcı var (`13 şema, 13 dosya, 16 kayıt geçerli`).
+- **Faz 1 geçti** (2026-12-16, `7611447` ve `587c0f5`, push doğrulandı): `araclar/cv-profil` (5 birim testi OK) ve `araclar/ilan-servisi` (7 birim testi OK) izole servislere ayrıldı; eski web/MCP/Lever gönderim/masaüstü bağımlılıkları V2 dalından çıkarıldı.
+- **Faz 2 geçti** (2026-12-16, `c69c452`, push doğrulandı): `ajans/` (Şef + 5 `.md` rol + iki katmanlı hafıza şablonu) ve `orkestrator/` (sabit motor + `codex`, `claude`, `agy`, `sahte` sağlayıcı adaptörleri, 5 birim testi + `tests/kabul.py` OK). Not: Bulut ağ politikasında Google yükleyicisi HTTP 403 verdiği için `agy` ikilisi imaja kurulamadı; sözleşmesi test edildi ve isteğe bağlı `orkestrator/compose.agy.yml` hazırlandı.
+- **Faz 3 geçti** (2026-12-16, `ae33a4f`, push doğrulandı): `n8n` (`2.50.14`, `127.0.0.1:5678`) kuruldu; `n8n/akis.sh ice-aktar` ile 5 sabit akış aktarıldı, 4 akış etkin (`ilan-kesfi`, `paket-hazirlama`, `saglik-kontrolu`, `akis-hatasi`), `zamanlama` varsayılan kapalı.
+- **Faz 4 geçti** (2026-12-16, `bf3317d`, push doğrulandı): `panel/` (Next.js + Tailwind + TypeScript) içinde JSON'suz kartlarla Aday Profili + onay, Arama Tercihleri ve dinamik Ajanlar/Ayarlar kuruldu; Chromium (`panel/tests/form.sh`) testi geçti.
+- **Faz 5 geçti** (2026-12-16, `28e5b63`, push doğrulandı): Panelin tüm 9 rotası, SSE canlı izleme, PDF önizlemeli Onay Kutusu, Şefle Sohbet, Başvuru Takip + formül korumalı CSV ve Analiz ekranları Chromium (`panel/tests/akis.mjs`) ve şema doğrulamasıyla geçti.
+- **Faz 6 tam yığın kurulumu ve doğrulaması geçti** (2026-12-16 / 2026-12-17, `bc89c08`, push doğrulandı): Kök `docker-compose.yml`, `compose.ca.yml`, `.env.example` ve `README.md` tamamlandı. Canlı V2 yığınında `sozlesme/dogrula.py` (13 şema, 16 kayıt), 17 servis birim testi (`ilan-servisi` 7, `cv-profil` 5, `orkestrator` 5), 4 etkin `n8n` akışı, `http://127.0.0.1:3000` (HTTP 200) ve `http://127.0.0.1:5678/healthz` (HTTP 200) doğrulandı.
+- **Kalan kullanıcı adımları (uygulama kodu tamam):** (1) Panelde (`http://127.0.0.1:3000/ayarlar`) kullanıcının kendi gerçek **Codex** veya **Claude Code** abonelik oturumunu bağlayıp 1 gerçek duman testi yapması (ve isterse `AGY_BINARY` ile `compose.agy.yml` üzerinden `agy` bağlaması), (2) panel görsel incelemesinden sonra kullanıcı onayıyla `feat/kariyer-ajansi-v2` dalının `main`'e birleştirilmesi.
 
 ## Önemli konumlar
 
-- **GitHub deposu:** `https://github.com/abdurrahmansf18-max/KariyerOrkestra.git` (`main` dalı)
+- **GitHub deposu:** `https://github.com/abdurrahmansf18-max/KariyerOrkestra.git` (`main` + `feat/kariyer-ajansi-v2`)
 - **Referans mimari deposu:** `https://github.com/abdurrahmansf18-max/sosyal-medya-ajans-otomasyonu`
 - **Yerel çalışma alanı (hafıza şablonu — `main` dalı):** `/home/abdurrahman/Desktop/projects/Kariyer_orkestra` (`CLAUDE.md`, `AGENTS.md`, `context/`, `ciktilar/`, `.agents/`, `.claude/`)
-- **Bulut çalışma alanı (mevcut V1 kodu):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
+- **Bulut çalışma alanı (V2 kodu — `feat/kariyer-ajansi-v2`):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
 - **VS Code Remote SSH:** `code --new-window --remote ssh-remote+kariyerorkestra-cloud /workspace/KariyerOrkestra/KariyerOrkestra`
-- **Mevcut V1 web paneli ve tünel:** `http://127.0.0.1:8765/` (`ssh -N -L 8765:127.0.0.1:8765 kariyerorkestra-cloud`)
+- **Yeni V2 Panel ve n8n tüneli:** `ssh -N -L 127.0.0.1:3000:127.0.0.1:3000 -L 127.0.0.1:5678:127.0.0.1:5678 kariyerorkestra-cloud` → Panel `http://127.0.0.1:3000`, n8n `http://127.0.0.1:5678`
+- **Eski canlı V1 web paneli ve tüneli:** `http://127.0.0.1:8765/` (`ssh -N -L 8765:127.0.0.1:8765 kariyerorkestra-cloud`)

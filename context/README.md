@@ -29,7 +29,7 @@ Bu dosya `context/` klasörünün ana haritasıdır. Proje bağlamını tek baş
 | `hedefler.md` | Aktif hedefler, öncelikler ve başarı ölçütleri | Planlama ve önceliklendirmede |
 | `kurallar-ve-sinirlar.md` | Kalıcı kurallar, sınırlar, yasaklar ve yetki gerektiren alanlar | Her görevde |
 | `kararlar.md` | Kesinleşmiş kararlar, gerekçeleri ve durumları | Karar veya değişiklik öncesinde |
-| `kariyer-ajansi-yol-haritasi.md` | 4 katmanlı Kariyer Ajansı hedef mimarisi, bulut ortamı kısıtları, mevcut kod envanteri ve 6 fazlı uygulama yol haritası | Yeni mimariye geçiş, planlama veya kodlama ajanına (Codex) devir yapılırken |
+| `kariyer-ajansi-yol-haritasi.md` | 4 katmanlı Kariyer Ajansı hedef mimarisi, bulut ortamı kısıtları, mevcut kod envanteri ve Faz 0–6 uygulama yol haritası | Yeni mimariye geçiş, planlama veya kodlama ajanına (Codex) devir yapılırken |
 | `kaynaklar/README.md` | Kaynak sisteminin kullanım ve düzenleme kuralları | Kaynak işlemlerinde |
 | `kaynaklar/kaynak-indeksi.md` | Projede bulunan gerçek kaynakların envanteri | Kanıt veya kaynak aranırken |
 | `kaynaklar/baglantilar.md` | İnternet ve çevrim içi kaynak kayıtları | Dış bağlantı gerektiğinde |
