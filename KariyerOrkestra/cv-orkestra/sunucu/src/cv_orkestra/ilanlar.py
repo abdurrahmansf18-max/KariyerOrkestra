@@ -198,7 +198,7 @@ def _ilan_sorunu(ilan: Any) -> str | None:
     return None
 
 
-def ilanlari_kaydet(d: Depo, arastirma_id: int, ilanlar: list[dict]) -> dict[str, Any]:
+def ilanlari_kaydet(d: Depo, arastirma_id: int, ilanlar: list[dict], *, son_tarihi_guncelle: bool = False) -> dict[str, Any]:
     a = d.db.execute("SELECT tur, durum FROM arastirma WHERE id=?", (arastirma_id,)).fetchone()
     if a is None or a["durum"] != "calisiyor":
         raise KullaniciHatasi("Açık bir araştırma gerekir (arastirma_baslat)")
@@ -226,7 +226,12 @@ def ilanlari_kaydet(d: Depo, arastirma_id: int, ilanlar: list[dict]) -> dict[str
             mevcut = _kesin_eslesme(db, ilan)
             if mevcut is not None:
                 ilan_id, yeni = mevcut["id"], False
-                kayit = mevcut
+                son_tarih = ilan.get("son_basvuru_tarihi")
+                if son_tarihi_guncelle and son_tarih and son_tarih != mevcut["son_basvuru_tarihi"]:
+                    db.execute("UPDATE ilan SET son_basvuru_tarihi=? WHERE id=?", (son_tarih, ilan_id))
+                    kayit = db.execute("SELECT * FROM ilan WHERE id=?", (ilan_id,)).fetchone()
+                else:
+                    kayit = mevcut
             else:
                 pi = parmak_izi(ilan["sirket"], ilan["pozisyon"], ilan.get("sehir"))
                 durum, benzer = "aktif", None

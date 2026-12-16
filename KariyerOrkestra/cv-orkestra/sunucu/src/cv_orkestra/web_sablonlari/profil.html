@@ -1,0 +1,75 @@
+{% extends "taban.html" %}
+{% block title %}Profil{% endblock %}
+{% block heading %}Profil{% endblock %}
+{% block lede %}CV hazırlanırken yalnızca burada onayladığın kayıtlar kullanılır.{% endblock %}
+{% block content %}
+<div class="grid">
+<section>
+  <h2>Profil bilgileri</h2>
+  {% if not onayli and not taslak %}
+  <form method="post" action="/profil">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="ad">Ad soyad</label><input id="ad" name="ad" maxlength="130" required>
+    <label for="eposta">E-posta</label><input id="eposta" name="eposta" type="email" maxlength="200" required>
+    <label for="sehir">Şehir</label><input id="sehir" name="sehir" maxlength="130">
+    <label for="kurum">Üniversite</label><input id="kurum" name="kurum" maxlength="180">
+    <label for="bolum">Bölüm</label><input id="bolum" name="bolum" maxlength="180">
+    <label for="derece">Derece</label><select id="derece" name="derece"><option value="">Seçin</option><option value="onlisans">Ön lisans</option><option value="lisans">Lisans</option><option value="yuksek_lisans">Yüksek lisans</option><option value="doktora">Doktora</option></select>
+    <label for="beceriler">Beceriler</label><textarea id="beceriler" name="beceriler" rows="2" maxlength="3500" placeholder="Python, Git, SQL"></textarea>
+    <label for="projeler">Kişisel projeler</label><small>Her satıra Proje | Yaptığınız iş yazın.</small>
+    <textarea id="projeler" name="projeler" rows="3" maxlength="8000"></textarea>
+    <button>Taslağı hazırla</button>
+  </form>
+  {% elif onayli %}
+  <p>{{ onayli.kisisel.ad_soyad }} · Onaylı sürüm {{ onayli.profil_surumu }}</p>
+  {% endif %}
+  <details>
+    <summary>CV dosyasından profil çıkar</summary>
+    <p>PDF, DOCX veya TXT yükle. Görev dosyasını bir ajanda kullanıp dönen JSON'u alttaki alana yapıştırabilirsin.</p>
+    <form method="post" action="/profil/cv" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="cv">CV dosyası</label><input id="cv" name="cv" type="file" accept=".pdf,.docx,.txt" required>
+      <div class="actions"><button>CV metninden görev indir</button>
+      {% if ajan_var %}<button name="ajan_kullan" value="evet">CV metnini bağlı ajana gönder</button>{% endif %}</div>
+    </form>
+  </details>
+  <details>
+    <summary>Mevcut CV Orkestra profilini içe aktar veya düzenle</summary>
+    <form method="post" action="/profil">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="profil_json">Profil JSON</label><textarea id="profil_json" name="profil_json" rows="12" maxlength="35000" required>{{ profil_json }}</textarea>
+      <button>İncelemek için taslağı kaydet</button>
+    </form>
+  </details>
+</section>
+<section>
+  <h2>{% if taslak %}Onay bekleyen taslak{% else %}Onaylı profil{% endif %}</h2>
+  {% if gorunen %}
+    <p><strong>{{ gorunen.kisisel.ad_soyad }}</strong><br>{{ gorunen.kisisel.eposta }}{% if gorunen.kisisel.sehir %} · {{ gorunen.kisisel.sehir }}{% endif %}</p>
+    {% for alan, baslik in [('egitim','Eğitim'),('deneyim','Deneyim'),('projeler','Projeler'),('beceriler','Beceriler'),('diller','Diller'),('sertifikalar','Sertifikalar')] %}
+    {% if gorunen[alan] %}
+      <h3>{{ baslik }}</h3>
+      <ul>
+      {% for oge in gorunen[alan] %}
+        <li>{{ oge.ad or oge.unvan or oge.bolum or oge.dil }}{% if oge.kurum %} · {{ oge.kurum }}{% endif %}{% if oge.derece %} · {{ oge.derece }}{% endif %}{% if oge.tur %} · {{ oge.tur }}{% endif %}{% if oge.seviye %} · {{ oge.seviye }}{% endif %}
+          {% if oge.aciklama %}<br>{{ oge.aciklama }}{% endif %}
+          {% if oge.maddeler %}<ul>{% for madde in oge.maddeler %}<li>{{ madde.metin }}</li>{% endfor %}</ul>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+    {% endfor %}
+    <details><summary>Tam profil verisini incele</summary><pre>{{ profil_json }}</pre></details>
+    {% if taslak %}
+    <form method="post" action="/profil/onay" class="actions">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="surum" value="{{ taslak.taslak_surumu }}">
+      <button>Bu profil sürümünü onayla</button>
+    </form>
+    {% endif %}
+  {% else %}
+    <p class="muted">İlk CV için profil bilgilerini ekle ve taslağı onayla.</p>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

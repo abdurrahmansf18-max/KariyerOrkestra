@@ -1,8 +1,9 @@
 %% CV Orkestra "moderncv" şablonu: TeX Live'daki moderncv sınıfını (LPPL) kullanır.
 \documentclass[10.5pt,a4paper,sans]{moderncv}
-\moderncvstyle{classic}
+\IfFileExists{fontawesome5.sty}{\moderncvstyle{classic}}{\moderncvstyle[nosymbols]{classic}}
 \moderncvcolor{blue}
 \usepackage[T1]{fontenc}
+\IfFileExists{fontawesome5.sty}{}{\usepackage{lmodern}}
 \usepackage[utf8]{inputenc}
 \usepackage[scale=0.82]{geometry}
 \input{glyphtounicode}

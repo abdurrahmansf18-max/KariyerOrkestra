@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · KariyerOrkestra</title>
+<style>
+:root {color-scheme:light;--ink:#162620;--muted:#4e625a;--line:#dce5dd;--paper:#fff;--green:#17593e}
+* {box-sizing:border-box}
+body {margin:0;background:#f0f4ef;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header {background:#12382c;color:#fff;padding:35px max(22px,calc((100vw - 1140px)/2))}
+header p {color:#d2e8da;margin-bottom:0}
+header a {color:#d2e8da;text-decoration:none;font-weight:650}
+h1 {font-size:clamp(31px,5vw,48px);line-height:1.1;margin:12px 0 0}
+main {width:min(1140px,calc(100% - 36px));margin:24px auto 50px}
+.grid {display:grid;grid-template-columns:minmax(260px,350px) minmax(0,1fr);gap:20px;align-items:start}
+.stack {display:grid;gap:16px} section,details {background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:19px}
+h2 {font-size:21px;margin:0 0 12px} h3 {font-size:16px;margin:20px 0 9px;color:var(--muted)}
+label,summary {font-weight:650} label {display:block}
+input:not([type=checkbox]),textarea,select {width:100%;margin:4px 0 11px;padding:8px 10px;border:1px solid #aab9af;border-radius:7px;background:#fff;color:inherit;font:inherit}
+textarea {resize:vertical} button {cursor:pointer;border:0;border-radius:7px;padding:9px 14px;font:inherit;font-weight:650;background:var(--green);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px solid #a95018;outline-offset:3px}
+a {color:#145239} p {margin:0 0 12px} small,.muted {color:var(--muted)}
+.notice {padding:12px 15px;border:1px solid #81af91;background:#e3f2e7;border-radius:8px;margin-bottom:16px}
+.notice.error {background:#fff0e7;border-color:#cd8869;color:#65260e}
+.ilan {display:grid;grid-template-columns:auto 1fr;gap:10px;border-top:1px solid var(--line);padding:11px 0}
+.ilan input {margin-top:5px;width:17px;height:17px} .ilan p {margin:6px 0 2px}
+.ilan .kanit {font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.section-head {display:flex;gap:12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.section-head h2 {margin-bottom:0} .empty {margin-top:20px}
+@media(max-width:760px) {.grid{grid-template-columns:1fr}header{padding:26px 18px}}
+select {font:inherit;max-width:100%;padding:8px} nav {display:flex;gap:16px;flex-wrap:wrap}
+.actions {margin-top:16px;display:flex;gap:12px;flex-wrap:wrap}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+details + form,details form {margin-top:12px}
+</style>
+</head>
+<body>
+<header><nav><a href="/">KariyerOrkestra</a><a href="/">İlanlar</a><a href="/profil">Profil</a><a href="/ajanlar">Ajanlar</a></nav>
+<h1>{% block heading %}{% endblock %}</h1><p>{% block lede %}{% endblock %}</p></header>
+<main>
+{% if bilgi %}<p class="notice" role="status">{{ bilgi }}</p>{% endif %}
+{% if hata %}<p class="notice error" role="alert">{{ hata }}</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
