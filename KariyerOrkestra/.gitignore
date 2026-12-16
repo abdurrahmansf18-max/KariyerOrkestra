@@ -37,3 +37,15 @@ __pycache__/
 ~$*
 Thumbs.db
 .DS_Store
+
+# Web deployment configuration may contain provider credentials.
+.env.v1
+
+# V1 container build and deployment definitions.
+!/Dockerfile
+!/.dockerignore
+!/compose.yml
+!/Dockerfile.base
+!/.env.v1.example
+!/V1-WEB.md
+!/compose.ca.yml

@@ -1,0 +1,78 @@
+{% extends "taban.html" %}
+{% block title %}İlana özel CV{% endblock %}
+{% block heading %}İlana özel CV{% endblock %}
+{% block lede %}{{ ilan.sirket }} · {{ ilan.pozisyon }}{% endblock %}
+{% block content %}
+<div class="grid">
+<section>
+  <h2>CV hazırla</h2>
+  {% if onayli %}
+    <p>Onaylı profil sürümü {{ onayli.profil_surumu }} kullanılacak.</p>
+    <form method="post" action="/cv/{{ ilan.id }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="profil_surumu" value="{{ onayli.profil_surumu }}">
+      <details>
+        <summary>Ajanla kayıt seçimi</summary>
+        <p>Görev dosyasını kullandığın ajana ver ve dönen JSON'u buraya yapıştır.</p>
+        <p><a href="/cv/{{ ilan.id }}/gorev">Markdown görevini indir</a></p>
+        <label for="ajan_secimi">Ajan yanıtı <small>(isteğe bağlı)</small></label>
+        <textarea id="ajan_secimi" name="ajan_secimi" rows="6" maxlength="20000"></textarea>
+      </details>
+      <div class="actions">
+        <button>CV PDF'i oluştur</button>
+        {% if ajan_var %}
+        <button name="ajan_kullan" value="evet">Bağlı ajanla CV hazırla</button>
+        <button formaction="/cv/{{ ilan.id }}/orkestra">Orkestrayı çalıştır</button>
+        {% else %}<a href="/ajanlar">Kendi ajanını bağla</a>{% endif %}
+      </div>
+    </form>
+  {% else %}
+    <p>CV hazırlamak için <a href="/profil">profilini ekle ve onayla</a>.</p>
+  {% endif %}
+  <details><summary>İlan metni</summary><pre>{{ ilan.metin }}</pre></details>
+  <details>
+    <summary>İlanın öğrenci koşulunu ajanla incele</summary>
+    <form action="/ilan/{{ ilan.id }}/degerlendir" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p><a href="/ilan/{{ ilan.id }}/gorev">Değerlendirme görevini indir</a></p>
+      <label for="ajan_yaniti">Ajan yanıtı JSON</label>
+      <textarea id="ajan_yaniti" name="ajan_yaniti" rows="3" maxlength="4000"></textarea>
+      <div class="actions"><button>Notu kaydet</button>{% if ajan_var %}<button name="ajan_kullan" value="evet">Bağlı ajanla incele</button>{% endif %}</div>
+    </form>
+  </details>
+</section>
+<section>
+  <h2>Hazırlanan belge</h2>
+  {% if belge %}
+    <p>CV sürümü {{ belge.surum }}{% if belge.kritik_sorun %} · {{ belge.kritik_sorun }} kritik denetim sorunu{% endif %}</p>
+    <div class="actions"><a href="/belge/{{ belge.id }}" target="_blank" rel="noopener">PDF'i önizle</a> <a href="/belge/{{ belge.id }}?indir=1">PDF'i indir</a></div>
+  {% else %}
+    <p class="muted">Bu ilan için henüz CV hazırlanmadı.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Başvuru</h2>
+  {% if ilan.son_basvuru_tarihi %}<p>Son başvuru <time datetime="{{ ilan.son_basvuru_tarihi }}">{{ ilan.son_basvuru_tarihi[:10] }}</time></p>{% endif %}
+  {% if deneme %}<p role="status">Durum: {{ deneme_etiketi }}{% if deneme.teyit %} · {{ deneme.teyit }}{% endif %}</p>{% endif %}
+  {% if paket %}
+  <p><strong>{{ paket.sirket }} · {{ paket.pozisyon }}</strong></p>
+  <p><a href="{{ paket.hedef }}" target="_blank" rel="noopener noreferrer">Resmî başvuru formu</a></p>
+  <dl><dt>Ad soyad</dt><dd>{{ paket.alanlar.name }}</dd><dt>E-posta</dt><dd>{{ paket.alanlar.email }}</dd>
+  <dt>Ek</dt><dd><a href="/belge/{{ paket.belge_id }}" target="_blank" rel="noopener">{{ paket.belge_adi }} · sürüm {{ paket.belge_surumu }}</a></dd></dl>
+  <form action="/basvuru/{{ ilan.id }}/gonder" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="onay_kodu" value="{{ onay_kodu }}">
+    <label><input type="checkbox" name="onay" value="evet" required> Görünen bilgileri ve CV'yi bu ilana göndermeyi onaylıyorum.</label>
+    <button class="actions">Onayla ve başvur</button>
+  </form>
+  {% elif hedef %}
+    <p><a href="{{ hedef }}" target="_blank" rel="noopener noreferrer">{% if dizin_kaydi %}Dizin bağlantısını aç{% else %}Başvuru bağlantısını aç{% endif %}</a></p>
+    {% if not deneme %}<p class="muted">{% if dizin_kaydi %}İlanı ve başvuru yolunu kaynakta kontrol et.{% else %}Hazırladığın CV ile başvuruyu açılan sayfada tamamlayabilirsin.{% endif %}</p>{% endif %}
+  {% else %}
+    <p class="muted">Bu ilanda doğrulanmış başvuru bağlantısı bulunmuyor.</p>
+  {% endif %}
+</section>
+
+</div>
+{% endblock %}

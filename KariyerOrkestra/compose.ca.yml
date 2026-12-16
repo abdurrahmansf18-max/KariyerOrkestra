@@ -1,0 +1,20 @@
+# Optional CA bundle for an approved environment proxy. Use with compose.yml.
+services:
+  web:
+    build:
+      context: .
+      secrets:
+        - pypi_ca
+    environment:
+      SSL_CERT_FILE: /run/kurumsal-ca.pem
+    volumes:
+      - type: bind
+        source: ${CVO_TRUSTED_CA_FILE:?Set CVO_TRUSTED_CA_FILE to the trusted CA bundle}
+        target: /run/kurumsal-ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+
+secrets:
+  pypi_ca:
+    file: ${CVO_TRUSTED_CA_FILE:?Set CVO_TRUSTED_CA_FILE to the trusted CA bundle}

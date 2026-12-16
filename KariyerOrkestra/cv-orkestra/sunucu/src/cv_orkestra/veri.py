@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import stat
 import zipfile
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Any
 
@@ -72,6 +74,27 @@ def _klasoru_tasi(kaynak, hedef) -> None:
         ) from None
 
 
+@contextmanager
+def _sqlite_tasima_kilidi(veritabani):
+    """POSIX açık SQLite dosyalarını taşımaya izin verir; önce tek kullanıcı kilidi al."""
+    if os.name == "nt" or not veritabani.is_file():
+        yield
+        return
+    baglanti = None
+    try:
+        try:
+            baglanti = sqlite3.connect(veritabani.as_uri() + "?mode=rw", uri=True, timeout=0, isolation_level=None)
+            baglanti.execute("PRAGMA locking_mode=EXCLUSIVE")
+            baglanti.execute("BEGIN EXCLUSIVE")
+            baglanti.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        except sqlite3.Error:
+            raise KullaniciHatasi("Veritabanı başka bir süreç tarafından kullanılıyor veya kilitlenemedi; hiçbir şey silinmedi.") from None
+        yield
+    finally:
+        if baglanti is not None:
+            baglanti.close()
+
+
 def tumunu_sil(d: Depo, onay_ifadesi: str) -> dict[str, Any]:
     if onay_ifadesi != TUMUNU_SIL_IFADESI:
         raise KullaniciHatasi(f"Tüm veriyi silmek için kullanıcının '{TUMUNU_SIL_IFADESI}' yazması gerekir")
@@ -86,8 +109,9 @@ def tumunu_sil(d: Depo, onay_ifadesi: str) -> dict[str, Any]:
     # silme ad değiştirilmiş klasörde yapılır. Böylece ya hiçbir şey silinmez ya da hepsi silinir.
     d.kapat()
     gecici = kok.with_name(f"{kok.name}.siliniyor-{os.getpid()}")
-    _klasoru_tasi(kok, gecici)
-    _klasoru_tasi(gecici, kok)
+    with _sqlite_tasima_kilidi(kok / ayarlar.VERITABANI_ADI):
+        _klasoru_tasi(kok, gecici)
+        _klasoru_tasi(gecici, kok)
     # Önce Görev Zamanlayıcı görevleri: kalırlarsa her gün claude'u başlatıp boş bir veri klasörü kurarlardı (C19).
     # Biri kaldırılamazsa hiçbir şey silinmez; kullanıcı yeniden deneyebilir.
     from . import planlama
@@ -101,7 +125,8 @@ def tumunu_sil(d: Depo, onay_ifadesi: str) -> dict[str, Any]:
     depo_ayarla(None)
     d.kapat()
     try:
-        _klasoru_tasi(kok, gecici)
+        with _sqlite_tasima_kilidi(kok / ayarlar.VERITABANI_ADI):
+            _klasoru_tasi(kok, gecici)
     except KullaniciHatasi as e:
         raise KullaniciHatasi(f"{e} Planlı arama görevleri kaldırıldı: {', '.join(kaldirilan) or 'yok'}.") from None
     shutil.rmtree(gecici, onexc=_salt_okunuru_kaldir)

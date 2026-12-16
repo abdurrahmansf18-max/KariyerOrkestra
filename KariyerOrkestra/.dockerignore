@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!cv-orkestra/
+!cv-orkestra/sunucu/
+!cv-orkestra/sunucu/pyproject.toml
+!cv-orkestra/sunucu/uv.lock
+!cv-orkestra/sunucu/src/
+!cv-orkestra/sunucu/src/**
+**/__pycache__/
+**/*.pyc
