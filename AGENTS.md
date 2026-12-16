@@ -11,8 +11,8 @@ Bu projede ana talimat dosyası `CLAUDE.md` dosyasıdır.
 
 ## Codex ve Antigravity'ye özel ek talimatlar
 
-<!--
-Gerçekten gerekmedikçe bu bölümü boş bırakın.
-Yalnızca Codex veya Antigravity'ye özgü ve CLAUDE.md içinde bulunmaması gereken talimatlar eklenir.
--->
+- Bu yerel çalışma alanı (`/home/abdurrahman/Desktop/projects/Kariyer_orkestra`, `main` dalı) yalnızca **proje hafızası** (`CLAUDE.md`, `AGENTS.md`, `context/`, `ciktilar/`, beceriler) içindir; buraya uygulama kodu, Docker dosyası veya canlı veri yazma.
+- Tüm uygulama geliştirme, derleme, Docker ve test işlemleri **SSH üzerinden bulutta** yürütülür: `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra` (`feat/kariyer-ajansi-v2` dalı).
+- Hafıza dosyaları (`context/`, `CLAUDE.md`) yalnızca yerel çalışma alanında güncellenir; bulutta `context/` üzerinde paralel değişiklik yapma (çakışmayı önlemek için). Kod değişiklikleri bulutta `feat/kariyer-ajansi-v2` dalında commit ve push edilir.
+- Bulutta çalışırken canlı V1 konteynerine (`kariyerorkestra-v1-web-1`), `.env.v1` dosyasına ve canlı veri klasörüne (`CVO_DATA_DIR`) dokunma.
 
