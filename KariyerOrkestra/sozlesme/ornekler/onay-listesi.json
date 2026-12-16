@@ -1,0 +1,28 @@
+[
+  {
+    "id": "2026-12-16-1",
+    "ilan": {
+      "id": "il-1",
+      "firma": "Örnek Yazılım",
+      "baslik": "Python Yazılım Stajyeri",
+      "konum": "Ankara, Türkiye",
+      "url": "https://example.org/staj",
+      "metin": "Yazılım stajı. Yabancı öğrenciler başvurabilir.",
+      "kaynak": "elle"
+    },
+    "uygunluk": {
+      "ilan_id": "il-1",
+      "kosul": "acik",
+      "kanit": "Yabancı öğrenciler başvurabilir.",
+      "gerekce": "İlanda açık kabul var."
+    },
+    "profil_surumu": 1,
+    "kayitlar": [
+      "bcr-1"
+    ],
+    "pdf": "2026-12-16-1.pdf",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "metin": "Python becerimle stajınıza başvurmak istiyorum.",
+    "durum": "bekliyor"
+  }
+]

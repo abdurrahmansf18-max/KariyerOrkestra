@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "olay",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}-[1-9]\\d*$"
+    },
+    "zaman": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tur": {
+      "enum": [
+        "baslangic",
+        "adim",
+        "karar",
+        "n8n",
+        "uyari",
+        "hata",
+        "bitis"
+      ]
+    },
+    "mesaj": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "rol": {
+      "enum": [
+        "sef",
+        "profil-github",
+        "ilan-arastirici",
+        "uygunluk-denetcisi",
+        "cv-basvuru-yazari",
+        "basvuru-analizcisi"
+      ]
+    },
+    "saglayici": {
+      "enum": [
+        "sahte",
+        "codex",
+        "agy",
+        "claude"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "id",
+    "zaman",
+    "tur",
+    "mesaj"
+  ],
+  "additionalProperties": false
+}

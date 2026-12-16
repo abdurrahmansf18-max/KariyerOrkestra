@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "saglayici-durum",
+  "type": "object",
+  "properties": {
+    "id": {
+      "enum": [
+        "sahte",
+        "codex",
+        "agy",
+        "claude"
+      ]
+    },
+    "ad": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "kurulu": {
+      "type": "boolean"
+    },
+    "bagli": {
+      "type": "boolean"
+    },
+    "hesap": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "yetenekler": {
+      "type": "object",
+      "properties": {
+        "model_listesi": {
+          "type": "boolean"
+        },
+        "efor_secimi": {
+          "type": "boolean"
+        },
+        "kota_5_saat": {
+          "type": "boolean"
+        },
+        "kota_haftalik": {
+          "type": "boolean"
+        },
+        "hesap_degistirme": {
+          "type": "boolean"
+        },
+        "giris_turu": {
+          "enum": [
+            "device_or_url",
+            "setup_token",
+            "yok"
+          ]
+        }
+      },
+      "required": [
+        "model_listesi",
+        "efor_secimi",
+        "kota_5_saat",
+        "kota_haftalik",
+        "hesap_degistirme",
+        "giris_turu"
+      ],
+      "additionalProperties": false
+    },
+    "modeller": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ad": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "eforlar": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "varsayilan_efor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ad",
+          "eforlar",
+          "varsayilan_efor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kotalar": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pencere": {
+            "enum": [
+              "5 saatlik",
+              "Haftalık"
+            ]
+          },
+          "kalan_yuzde": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "yenilenme": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grup": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "pencere",
+          "kalan_yuzde",
+          "yenilenme",
+          "grup"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "ad",
+    "kurulu",
+    "bagli",
+    "hesap",
+    "plan",
+    "yetenekler",
+    "modeller",
+    "kotalar"
+  ],
+  "additionalProperties": false
+}

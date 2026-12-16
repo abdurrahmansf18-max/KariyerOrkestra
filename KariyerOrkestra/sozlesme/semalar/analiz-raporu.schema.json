@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "analiz-raporu",
+  "type": "object",
+  "properties": {
+    "tarih": {
+      "type": "string",
+      "format": "date"
+    },
+    "basvuru": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "donus": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ozet": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "oneriler": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "tarih",
+    "basvuru",
+    "donus",
+    "ozet",
+    "oneriler"
+  ],
+  "additionalProperties": false
+}

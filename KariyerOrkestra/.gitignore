@@ -49,3 +49,9 @@ Thumbs.db
 !/.env.v1.example
 !/V1-WEB.md
 !/compose.ca.yml
+
+!/sozlesme/
+/veri/
+.env.*
+!.env.example
+!.env.v1.example

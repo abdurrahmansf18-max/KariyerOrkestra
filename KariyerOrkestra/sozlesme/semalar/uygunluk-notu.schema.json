@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "uygunluk-notu",
+  "type": "object",
+  "properties": {
+    "ilan_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "kosul": {
+      "enum": [
+        "acik",
+        "kisit",
+        "teyit"
+      ]
+    },
+    "kanit": {
+      "type": "string"
+    },
+    "gerekce": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "ilan_id",
+    "kosul",
+    "kanit",
+    "gerekce"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "kosul": {
+        "const": "teyit"
+      }
+    }
+  },
+  "then": {},
+  "else": {
+    "properties": {
+      "kanit": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  }
+}

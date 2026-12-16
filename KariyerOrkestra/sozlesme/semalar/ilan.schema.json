@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ilan",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "firma": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "baslik": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "konum": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "metin": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "kaynak": {
+      "enum": [
+        "elle",
+        "dreamwork",
+        "lever"
+      ]
+    },
+    "son_tarih": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sektor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "firma",
+    "baslik",
+    "konum",
+    "url",
+    "metin",
+    "kaynak"
+  ],
+  "additionalProperties": false
+}

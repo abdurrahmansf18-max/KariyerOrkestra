@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sohbet",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "baslik": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "zaman": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "id",
+    "baslik",
+    "zaman"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sohbet-mesaji",
+  "type": "object",
+  "properties": {
+    "zaman": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rol": {
+      "enum": [
+        "kullanici",
+        "sef"
+      ]
+    },
+    "metin": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "saglayici": {
+      "enum": [
+        "sahte",
+        "codex",
+        "agy",
+        "claude"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "zaman",
+    "rol",
+    "metin"
+  ],
+  "additionalProperties": false
+}

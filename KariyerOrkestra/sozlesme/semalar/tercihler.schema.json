@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tercihler",
+  "type": "object",
+  "properties": {
+    "vatandaslik": {
+      "enum": [
+        "tc_vatandasi",
+        "yabanci_ogrenci",
+        "calisma_izni_var"
+      ]
+    },
+    "pozisyon": {
+      "enum": [
+        "yaz_staji",
+        "uzun_donem",
+        "yeni_mezun"
+      ]
+    },
+    "sehirler": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "roller": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "firmalar": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "sektorler": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "cv_dili": {
+      "enum": [
+        "turkce",
+        "ingilizce",
+        "ilana_gore_otomatik"
+      ]
+    },
+    "sablon": {
+      "enum": [
+        "sade",
+        "moderncv"
+      ]
+    },
+    "baslangic": {
+      "type": "string",
+      "format": "date"
+    },
+    "bitis": {
+      "type": "string",
+      "format": "date"
+    },
+    "is_gunu": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "diger_sehirler": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "calisma": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "uzaktan",
+          "hibrit",
+          "ofis"
+        ]
+      }
+    },
+    "istenmeyen": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "asistan": {
+      "type": "string"
+    },
+    "csv": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "vatandaslik",
+    "pozisyon",
+    "sehirler",
+    "roller",
+    "firmalar",
+    "sektorler",
+    "cv_dili",
+    "sablon"
+  ],
+  "additionalProperties": false
+}

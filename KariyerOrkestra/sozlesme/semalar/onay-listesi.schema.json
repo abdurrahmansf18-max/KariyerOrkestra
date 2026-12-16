@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "onay-listesi",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "ilan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "firma": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "baslik": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "konum": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "metin": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kaynak": {
+            "enum": [
+              "elle",
+              "dreamwork",
+              "lever"
+            ]
+          },
+          "son_tarih": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sektor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firma",
+          "baslik",
+          "konum",
+          "url",
+          "metin",
+          "kaynak"
+        ],
+        "additionalProperties": false
+      },
+      "uygunluk": {
+        "type": "object",
+        "properties": {
+          "ilan_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kosul": {
+            "enum": [
+              "acik",
+              "kisit",
+              "teyit"
+            ]
+          },
+          "kanit": {
+            "type": "string"
+          },
+          "gerekce": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "ilan_id",
+          "kosul",
+          "kanit",
+          "gerekce"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "kosul": {
+              "const": "teyit"
+            }
+          }
+        },
+        "then": {},
+        "else": {
+          "properties": {
+            "kanit": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      },
+      "profil_surumu": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "kayitlar": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      },
+      "pdf": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+\\.pdf$"
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "metin": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "durum": {
+        "enum": [
+          "bekliyor",
+          "reddedildi",
+          "hazir",
+          "basvuruldu",
+          "asistana_iletildi",
+          "gorusme",
+          "teklif",
+          "olumsuz"
+        ]
+      },
+      "notlar": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "takip": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": [
+      "id",
+      "ilan",
+      "uygunluk",
+      "profil_surumu",
+      "kayitlar",
+      "pdf",
+      "sha256",
+      "metin",
+      "durum"
+    ],
+    "additionalProperties": false
+  }
+}

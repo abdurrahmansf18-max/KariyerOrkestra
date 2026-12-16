@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ayarlar",
+  "type": "object",
+  "properties": {
+    "varsayilan": {
+      "type": "object",
+      "properties": {
+        "saglayici": {
+          "enum": [
+            "sahte",
+            "codex",
+            "agy",
+            "claude"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "efor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "saglayici",
+        "model",
+        "efor"
+      ],
+      "additionalProperties": false
+    },
+    "roller": {
+      "type": "object",
+      "properties": {
+        "sef": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profil-github": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ilan-arastirici": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uygunluk-denetcisi": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cv-basvuru-yazari": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basvuru-analizcisi": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "saglayici": {
+                  "enum": [
+                    "sahte",
+                    "codex",
+                    "agy",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "efor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "saglayici",
+                "model",
+                "efor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "zamanlama": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "varsayilan",
+    "roller",
+    "zamanlama"
+  ],
+  "additionalProperties": false
+}

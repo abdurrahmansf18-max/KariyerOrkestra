@@ -1,0 +1,42 @@
+{
+  "sema_surumu": 1,
+  "profil_surumu": 1,
+  "durum": "onayli",
+  "kisisel": {
+    "ad_soyad": "Örnek Aday",
+    "eposta": "aday@example.org",
+    "sehir": "Ankara",
+    "dogrulandi": true
+  },
+  "egitim": [
+    {
+      "id": "egt-1",
+      "kurum": "Örnek Üniversitesi",
+      "bolum": "Bilgisayar",
+      "derece": "lisans",
+      "dogrulandi": true
+    }
+  ],
+  "beceriler": [
+    {
+      "id": "bcr-1",
+      "ad": "Python",
+      "kategori": "programlama_dili",
+      "dogrulandi": true
+    }
+  ],
+  "projeler": [
+    {
+      "id": "prj-1",
+      "ad": "Takvim",
+      "tur": "ders",
+      "teknolojiler": [
+        "bcr-1"
+      ],
+      "dogrulandi": true
+    }
+  ],
+  "deneyim": [],
+  "diller": [],
+  "sertifikalar": []
+}

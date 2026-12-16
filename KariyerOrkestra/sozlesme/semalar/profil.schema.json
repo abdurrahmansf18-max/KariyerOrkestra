@@ -1,0 +1,622 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profil",
+  "type": "object",
+  "properties": {
+    "sema_surumu": {
+      "const": 1
+    },
+    "profil_surumu": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "durum": {
+      "enum": [
+        "taslak",
+        "onayli"
+      ]
+    },
+    "kisisel": {
+      "type": "object",
+      "properties": {
+        "ad_soyad": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "eposta": {
+          "type": "string"
+        },
+        "telefon": {
+          "type": "string"
+        },
+        "sehir": {
+          "type": "string"
+        },
+        "ulke": {
+          "type": "string"
+        },
+        "baglantilar": {
+          "type": "object",
+          "properties": {
+            "github": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "linkedin": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "web": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "dogrulandi": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ad_soyad"
+      ],
+      "additionalProperties": false
+    },
+    "egitim": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^egt-[a-z0-9][a-z0-9-]*$"
+          },
+          "kurum": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "bolum": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "derece": {
+            "enum": [
+              "onlisans",
+              "lisans",
+              "yuksek_lisans",
+              "doktora"
+            ]
+          },
+          "baslangic": {
+            "type": "string"
+          },
+          "bitis": {
+            "type": "string"
+          },
+          "bolum_en": {
+            "type": "string"
+          },
+          "bitis_beklenen": {
+            "type": "boolean"
+          },
+          "not_ortalamasi": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "sehir": {
+            "type": "string"
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kurum"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "deneyim": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^dny-[a-z0-9][a-z0-9-]*$"
+          },
+          "kurum": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "unvan": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "tur": {
+            "enum": [
+              "staj",
+              "tam_zamanli",
+              "yari_zamanli",
+              "gonullu",
+              "serbest"
+            ]
+          },
+          "baslangic": {
+            "type": "string"
+          },
+          "bitis": {
+            "type": "string"
+          },
+          "unvan_en": {
+            "type": "string"
+          },
+          "sehir": {
+            "type": "string"
+          },
+          "maddeler": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "metin": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "beceri_idleri": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "id",
+                "metin"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kurum"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projeler": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^prj-[a-z0-9][a-z0-9-]*$"
+          },
+          "ad": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "tur": {
+            "enum": [
+              "kisisel",
+              "ekip",
+              "ders",
+              "staj"
+            ]
+          },
+          "baslangic": {
+            "type": "string"
+          },
+          "bitis": {
+            "type": "string"
+          },
+          "ad_en": {
+            "type": "string"
+          },
+          "tamamlanma": {
+            "enum": [
+              "fikir",
+              "gelistiriliyor",
+              "calisiyor",
+              "tamamlandi"
+            ]
+          },
+          "github": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "aciklama": {
+            "type": "string"
+          },
+          "teknolojiler": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "maddeler": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "metin": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "beceri_idleri": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "id",
+                "metin"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ad"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "beceriler": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^bcr-[a-z0-9][a-z0-9-]*$"
+          },
+          "ad": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kategori": {
+            "enum": [
+              "programlama_dili",
+              "cerceve",
+              "veritabani",
+              "arac",
+              "diger"
+            ]
+          },
+          "ad_en": {
+            "type": "string"
+          },
+          "kanit": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ad"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "diller": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^dil-[a-z0-9][a-z0-9-]*$"
+          },
+          "dil": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "seviye": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "dil_en": {
+            "type": "string"
+          },
+          "seviye_en": {
+            "type": "string"
+          },
+          "belge": {
+            "type": "string"
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "dil"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sertifikalar": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^srt-[a-z0-9][a-z0-9-]*$"
+          },
+          "ad": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ad_en": {
+            "type": "string"
+          },
+          "kurum": {
+            "type": "string"
+          },
+          "tarih": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "dogrulandi": {
+            "type": "boolean"
+          },
+          "kaynak": {
+            "enum": [
+              "cv",
+              "github",
+              "kullanici"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ad"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "taslak_surumu": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "olusturulma": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "guncellenme": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kaynak_dosya": {
+      "type": "string"
+    },
+    "eksik_alanlar": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "required": [
+    "sema_surumu",
+    "profil_surumu",
+    "durum",
+    "kisisel",
+    "egitim",
+    "deneyim",
+    "projeler",
+    "beceriler",
+    "diller",
+    "sertifikalar"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "durum": {
+        "const": "onayli"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "profil_surumu": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "kisisel": {
+        "required": [
+          "eposta",
+          "dogrulandi"
+        ],
+        "properties": {
+          "dogrulandi": {
+            "const": true
+          },
+          "eposta": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "egitim": {
+        "items": {
+          "required": [
+            "kurum",
+            "bolum",
+            "derece",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      },
+      "deneyim": {
+        "items": {
+          "required": [
+            "kurum",
+            "unvan",
+            "tur",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      },
+      "projeler": {
+        "items": {
+          "required": [
+            "ad",
+            "tur",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      },
+      "beceriler": {
+        "items": {
+          "required": [
+            "ad",
+            "kategori",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      },
+      "diller": {
+        "items": {
+          "required": [
+            "dil",
+            "seviye",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      },
+      "sertifikalar": {
+        "items": {
+          "required": [
+            "ad",
+            "dogrulandi"
+          ],
+          "properties": {
+            "dogrulandi": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "not": {
+      "required": [
+        "taslak_surumu"
+      ]
+    }
+  },
+  "else": {
+    "required": [
+      "taslak_surumu"
+    ]
+  }
+}

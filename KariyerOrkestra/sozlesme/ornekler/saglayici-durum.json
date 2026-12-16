@@ -1,0 +1,25 @@
+{
+  "id": "sahte",
+  "ad": "Test",
+  "kurulu": true,
+  "bagli": true,
+  "hesap": null,
+  "plan": null,
+  "yetenekler": {
+    "model_listesi": true,
+    "efor_secimi": false,
+    "kota_5_saat": false,
+    "kota_haftalik": false,
+    "hesap_degistirme": false,
+    "giris_turu": "yok"
+  },
+  "modeller": [
+    {
+      "id": "test",
+      "ad": "Test",
+      "eforlar": [],
+      "varsayilan_efor": null
+    }
+  ],
+  "kotalar": []
+}
