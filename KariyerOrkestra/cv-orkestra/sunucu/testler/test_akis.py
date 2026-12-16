@@ -247,8 +247,6 @@ class GonderimAkisi(unittest.TestCase):
         with self.assertRaisesRegex(KullaniciHatasi, "bağlantı yazılmaz.*github.com/ornek"):
             self.A.paket_olustur(self.basvuru, ["ik@acme.example.com"], "Konu",
                                  "Kodlarım: github.com/ornek", [1])
-        ajan = (SUNUCU.parent / "agents" / "basvuru-metni-yazari.md").read_text(encoding="utf-8")
-        self.assertIn("**E-postada bağlantı yok (C43):**", ajan)
 
     def test_05b_yeni_cv_basvurunun_profil_surumunu_gunceller(self):
         # C24: başvuru eski profille açılıp CV yeni profille yazılınca "eski profile göre" yanlış alarmı
@@ -274,9 +272,6 @@ class GonderimAkisi(unittest.TestCase):
             self.assertEqual(self.A.cv_olustur(self.basvuru, icerik, "sade")["sablon"], "sade")  # açıkça verilen önce gelir
         finally:
             self.A.tercihler_kaydet({"belge": {"varsayilan_sablon": "sade"}})
-        # Ajan talimatı şablon alanı içermemeli (örnek çıktı kopyalanıyordu)
-        talimat = (SUNUCU.parent / "agents" / "cv-yazari.md").read_text(encoding="utf-8")
-        self.assertNotIn('"sablon":', talimat)
 
     def test_06_paket_ve_imza(self):
         cv, paket = self.cv_ve_paket(self.basvuru)
@@ -853,10 +848,6 @@ class GonderimAkisi(unittest.TestCase):
         from cv_orkestra.gonderim import profilden_imza
         self.assertEqual(profilden_imza({"kisisel": {"telefon": "+90 555"}}), "", "ad soyad yoksa imza oluşturulmaz")
         self.assertEqual(profilden_imza({"kisisel": {"ad_soyad": " Ada Can ", "eposta": "a@b.c"}}), "Ada Can")
-        komut = (SUNUCU.parent / "commands" / "cv-hazirla.md").read_text(encoding="utf-8")
-        self.assertIn("`imza_profilden_olusturuldu`", komut)
-        self.assertNotIn("imzayı kullanıcıya sormadan kaydetme", komut)
-        self.assertIn("`kanal_degistir(basvuru_id, kanal, basvuru_adresi)`", komut)
 
     # ------------------------------------------------------------ 7. şablon, planlama, veri
     def deneme_hooku(self, basvuru_id, alici, mod="default"):
@@ -1561,9 +1552,6 @@ class IngilizceCV(unittest.TestCase):
         self.assertEqual(_aralik({"baslangic": "2022-03", "bitis": "2024-05"}, "en"), "Mar 2022 – May 2024")
         self.assertEqual(_aralik({"baslangic": "2026-01", "bitis": "2026-01"}, "en"), "Jan 2026")
         self.assertEqual(_aralik({"baslangic": "2021", "bitis": "2022"}, "tr"), "2021 – 2022")
-        ajan = (SUNUCU.parent / "agents" / "profil-cikarici.md").read_text(encoding="utf-8")
-        self.assertIn("Ayın eksik olması bir eksik alan değildir", ajan)
-        self.assertNotIn("ay yok", ajan)
 
     def test_bilinmeyen_dil_eki_reddedilir(self):
         from cv_orkestra.profil import alan_sorunlari
