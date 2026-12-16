@@ -3,6 +3,7 @@ import {useState} from "react"
 export type Data=Record<string,any>
 export async function request(path:string,data?:unknown) {
  const r=await fetch("/api/"+path,data===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json","X-Ajans":"panel"},body:JSON.stringify(data)})
+ if(r.status===401){location.href="/giris";throw new Error("Oturum gerekli.")}
  if(!r.ok) throw new Error("İşlem tamamlanamadı. Girdileri ve bağlantıyı kontrol edin.")
  return r
 }

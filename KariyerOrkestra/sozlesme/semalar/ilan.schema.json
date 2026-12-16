@@ -32,7 +32,11 @@
       "enum": [
         "elle",
         "dreamwork",
-        "lever"
+        "lever",
+        "greenhouse",
+        "ashby",
+        "workable",
+        "remotive"
       ]
     },
     "son_tarih": {

@@ -1,0 +1,5 @@
+services:
+  tunel:
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Kalıcı Cloudflare tüneli için .env içinde CLOUDFLARE_TUNNEL_TOKEN tanımlayın}

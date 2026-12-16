@@ -69,3 +69,17 @@ class Ilan(unittest.TestCase):
                  locationCountryCode="TR", url="https://www.dreamworkhq.com/job/demo")
         self.assertEqual(_ilan(a, "2026-12-16")["sirket"], "Örnek")
         self.assertIsNone(_ilan(dict(a, locationCountryCode="US"), "2026-12-16"))
+
+    def test_coklu_platformlar(self):
+        from src import platformlar
+        from src.app import filtrele, aktar
+        self.assertEqual(platformlar.pano_coz("https://boards.greenhouse.io/ornek"), ("greenhouse", "ornek"))
+        self.assertEqual(platformlar.pano_coz("https://jobs.ashbyhq.com/ornek"), ("ashby", "ornek"))
+        self.assertEqual(platformlar.pano_coz("https://apply.workable.com/ornek"), ("workable", "ornek"))
+        gh = platformlar.greenhouse_ayristir({"jobs": [{"title": "Software Intern", "absolute_url": "https://boards.greenhouse.io/ornek/jobs/1", "location": {"name": "Ankara, Turkey"}, "content": "<p>Python</p>"}]}, "Ornek")
+        ab = platformlar.ashby_ayristir({"jobs": [{"title": "Backend Intern", "jobUrl": "https://jobs.ashbyhq.com/ornek/1", "location": "Istanbul", "descriptionPlain": "Python backend"}]}, "Ornek")
+        wk = platformlar.workable_ayristir({"jobs": [{"title": "Junior Software Engineer", "url": "https://apply.workable.com/ornek/j/1", "city": "Ankara", "country": "Turkey", "description": "<p>Go and SQL</p>"}]}, "Ornek")
+        rm = platformlar.remotive_ayristir({"jobs": [{"title": "Junior Software Developer", "url": "https://remotive.com/remote-jobs/software-dev/1", "company_name": "GlobalTech", "candidate_required_location": "Worldwide", "description": "<p>Python API</p>"}]})
+        self.assertEqual(len(filtrele([aktar(x, x["kaynak"]) for x in gh + ab + wk], {})), 3)
+        self.assertEqual(len(filtrele([aktar(x, "remotive") for x in rm], {"calisma": ["uzaktan"]})), 1)
+        self.assertEqual(filtrele([aktar(x, "remotive") for x in rm], {"calisma": ["ofis"]}), [])

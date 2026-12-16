@@ -10,7 +10,7 @@ export default function Home(){
  useEffect(()=>{run(async()=>{
   const [a,b,c]=await Promise.all([api("onay"),api("profil"),api("ayarlar")])
   set(a);profile(b);show(c.varsayilan)
-  const list=await api("saglayicilar");info(list.find((x:Data)=>x.id===c.varsayilan.saglayici))
+  const list=await api("saglayicilar");info(c.varsayilan?list.find((x:Data)=>x.id===c.varsayilan.saglayici):null)
  })},[])
  const count=(...states:string[])=>rows.filter(r=>states.includes(r.durum)).length
  const cards=[["Onay bekleyen",count("bekliyor"),Inbox,"/onay"],["Başvuruya hazır",count("hazir"),Send,"/basvurular"],["Görüşme ve teklif",count("gorusme","teklif"),CalendarCheck,"/analiz"]] as const
@@ -27,8 +27,7 @@ export default function Home(){
  <div className="cols"><section><div className="row spread"><h2>Son paketler</h2><Link href="/basvurular" className="link">Takibe git ↗</Link></div>
  {rows.length===0&&<Empty>Hazırlanan paketler burada görünecek.</Empty>}
  {rows.slice(-5).reverse().map(x=><Link key={x.id} href={x.durum==="bekliyor"?"/onay":"/basvurular"} className="entry row spread"><div><h3>{x.ilan.firma}</h3><p>{x.ilan.baslik}</p></div><Badge value={x.durum}/></Link>)}</section>
- <section><h2>Varsayılan sağlayıcı</h2><h3 className="mt-4">{provider?.ad||model?.saglayici}</h3><p>{model?.model} {model?.efor}</p>
+ <section><h2>Varsayılan sağlayıcı</h2><h3 className="mt-4">{provider?.ad||model?.saglayici||"Henüz seçilmedi"}</h3><p>{model?`${model.model} ${model.efor||""}`:"Ajanlar ve ayarlar bölümünden bir abonelik bağlayıp varsayılan sağlayıcıyı seçin."}</p>
  {provider?.kotalar.map((k:Data,i:number)=><p key={i}>{k.pencere} · %{k.kalan_yuzde} kaldı</p>)}
- {model?.saglayici==="sahte"&&<p className="mt-3">Test modu açık. Gerçek yapay zekâ çağrısı yapılmaz.</p>}
  <Link href="/ayarlar" className="link block mt-4">Ayarları yönet ↗</Link></section></div></>
 }

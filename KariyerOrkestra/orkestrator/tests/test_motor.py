@@ -51,11 +51,19 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(txt.count('"'+tip+'"'),1)
 
     def test_rol(self):
-        a = json_oku(Path("/veri/ayarlar.json"))
-        a["roller"] = {"sef":None,"profil-github":dict(saglayici="claude",model="default",efor=None)}
+        a = dict(varsayilan=dict(saglayici="codex",model="gpt-5",efor="medium"),
+                 roller={"sef":None,"profil-github":dict(saglayici="claude",model="default",efor=None)},
+                 zamanlama=False)
         self.assertEqual(yoneticisi.sec(a,"sef"),a["varsayilan"])
         self.assertEqual(yoneticisi.sec(a,"profil-github")["saglayici"],"claude")
-        with patch.object(yoneticisi,"durum",return_value=taban.durum("sahte")):
+        with self.assertRaises(ValueError):
+            yoneticisi.sec(dict(varsayilan=None,roller={},zamanlama=False),"sef")
+        with self.assertRaises(ValueError):
+            yoneticisi.denetle(dict(varsayilan=dict(saglayici="sahte",model="test",efor=None),roller={},zamanlama=False))
+        bos = dict(id="codex",ad="OpenAI Codex",kurulu=True,bagli=False,hesap=None,plan=None,
+                   yetenekler=dict(model_listesi=False,efor_secimi=False,kota_5_saat=False,kota_haftalik=False,hesap_degistirme=True,giris_turu="device_or_url"),
+                   modeller=[],kotalar=[])
+        with patch.object(yoneticisi,"durum",return_value=bos):
             with self.assertRaises(ValueError):
                 yoneticisi.denetle(a)
 

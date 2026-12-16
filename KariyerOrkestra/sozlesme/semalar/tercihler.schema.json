@@ -126,6 +126,29 @@
           }
         ]
       }
+    },
+    "panolar": {
+      "type": "array",
+      "maxItems": 40,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^https://(jobs(\\.eu)?\\.lever\\.co|(job-)?boards(\\.eu)?\\.greenhouse\\.io|jobs\\.ashbyhq\\.com|apply\\.workable\\.com)/[a-zA-Z0-9_.-]{1,80}/?$"
+          },
+          {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        ]
+      }
+    },
+    "remotive": {
+      "type": "boolean"
     }
   },
   "required": [

@@ -4,38 +4,45 @@
   "type": "object",
   "properties": {
     "varsayilan": {
-      "type": "object",
-      "properties": {
-        "saglayici": {
-          "enum": [
-            "sahte",
-            "codex",
-            "agy",
-            "claude"
-          ]
-        },
-        "model": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "efor": {
-          "anyOf": [
-            {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "saglayici": {
+              "enum": [
+                "sahte",
+                "codex",
+                "agy",
+                "claude"
+              ]
+            },
+            "model": {
               "type": "string",
               "pattern": "\\S"
             },
-            {
-              "type": "null"
+            "efor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
-          ]
+          },
+          "required": [
+            "saglayici",
+            "model",
+            "efor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
         }
-      },
-      "required": [
-        "saglayici",
-        "model",
-        "efor"
-      ],
-      "additionalProperties": false
+      ]
     },
     "roller": {
       "type": "object",

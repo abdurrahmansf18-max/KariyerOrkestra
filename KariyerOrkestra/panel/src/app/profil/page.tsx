@@ -17,12 +17,12 @@ function clean(x:any):any{
 }
 export default function Page(){
  const [pref,tab]=useState(false),[p,set]=useState<Data>({kisisel:{}}),[t,setT]=useState<Data>({}),[v,version]=useState(0)
- const [file,upload]=useState<File>(),[gh,git]=useState(""),[fake,test]=useState(true),[ready,load]=useState(false)
+ const [file,upload]=useState<File>(),[gh,git]=useState(""),[noProvider,setNoProvider]=useState(true),[ready,load]=useState(false)
  const {run,busy,notice}=useAction()
  async function refresh(){
   const [r,a,b]=await Promise.all([api("profil"),api("tercihler"),api("ayarlar")])
   set(r.taslak||r.profil||{kisisel:{}});version(r.taslak?.taslak_surumu||0);setT(a)
-  test((b.roller["profil-github"]||b.varsayilan).saglayici==="sahte");load(true)
+  setNoProvider(!(b.roller["profil-github"]||b.varsayilan)?.saglayici);load(true)
  }
  useEffect(()=>{run(refresh)},[])
  function change(){set({...p,durum:"taslak"});version(0)}
@@ -41,6 +41,7 @@ export default function Page(){
    const x=clean(t)
    if(x.baslangic && x.bitis && x.bitis<x.baslangic) throw Error("Bitiş tarihi başlangıçtan önce olamaz.")
    if(typeof x.lever==="string") x.lever=x.lever.split("\n").filter(Boolean).map((r:string)=>r.split("|").map(v=>v.trim()))
+   if(typeof x.panolar==="string") x.panolar=x.panolar.split("\n").filter(Boolean).map((r:string)=>r.split("|").map(v=>v.trim()))
    for(const key of ["sehirler","diger_sehirler","roller","istenmeyen","firmalar","sektorler"])if(!Array.isArray(x[key]))x[key]=(x[key]||"").split(",").map((v:string)=>v.trim()).filter(Boolean)
    if(x.is_gunu)x.is_gunu=Number(x.is_gunu)
    setT(await api("tercihler",x))
@@ -52,7 +53,7 @@ export default function Page(){
  }
  async function extract(){
   const data:Data={tur:"profil-cikar",github:gh}
-  if(fake)throw Error("Kendi CV’niz için Ajanlar ve ayarlar bölümünden bir sağlayıcı bağlayın.")
+  if(noProvider)throw Error("Kendi CV’niz için önce Ajanlar ve ayarlar bölümünden bir sağlayıcı bağlayıp seçin.")
   if(file){
    if(file.size>10000000) throw Error("En fazla 10 MB yükleyebilirsiniz.")
    const veri=await new Promise<string>((yes,no)=>{const r=new FileReader();r.onload=()=>yes(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(file)})
@@ -66,8 +67,8 @@ export default function Page(){
  {!ready?<p>Profil yükleniyor…</p>:pref?<section><h2>Arama ölçütleri</h2><p>Birden fazla değer için virgül kullanın.</p>
  {fields("vatandaslik pozisyon baslangic bitis is_gunu sehirler diger_sehirler roller istenmeyen",t,"pref")}
  <h3>Çalışma şekli</h3><div className="row my-4">{["uzaktan","hibrit","ofis"].map((a,i)=><label className="row" key={a}><input type="checkbox" checked={t.calisma?.includes(a)||false} onChange={e=>setT({...t,calisma:e.target.checked?[...t.calisma||[],a]:t.calisma.filter((b:string)=>b!==a)})}/>{["Uzaktan","Hibrit","Ofis"][i]}</label>)}</div>
- {fields("firmalar sektorler cv_dili sablon asistan",t,"pref")}<label className="mb-4">Lever panoları · Her satıra bir pano ve firma adı<textarea placeholder="https://jobs.lever.co/firma | Firma" value={Array.isArray(t.lever)?t.lever.map((r:string[])=>r.join(" | ")).join("\n"):t.lever||""} onChange={e=>setT({...t,lever:e.target.value})}/></label>{check("Üniversite için CSV takibi",t,"csv",()=>setT({...t}))}</section>:<>
- <section><h2>CV’den taslak çıkar</h2><p>{fake?"Test sağlayıcısı örnek profil üretir. Kendi CV’niz için önce bir sağlayıcı bağlayın.":"PDF, DOCX veya TXT dosyanızı ve açık GitHub depolarınızı kullanın."}</p>
+ {fields("firmalar sektorler cv_dili sablon asistan",t,"pref")}<label className="mb-4">Şirket kariyer panoları (Lever · Greenhouse · Ashby · Workable) · Her satıra: URL | Firma<textarea rows={4} placeholder={"https://boards.greenhouse.io/firma | Firma\nhttps://jobs.lever.co/firma | Firma\nhttps://jobs.ashbyhq.com/firma | Firma\nhttps://apply.workable.com/firma | Firma"} value={Array.isArray(t.panolar)?t.panolar.map((r:string[])=>r.join(" | ")).join("\n"):t.panolar||""} onChange={e=>setT({...t,panolar:e.target.value})}/></label><div className="row my-3">{check("Remotive (uzaktan yazılım staj/junior)",t,"remotive",()=>setT({...t}))}{check("Üniversite için CSV takibi",t,"csv",()=>setT({...t}))}</div></section>:<>
+ <section><h2>CV’den taslak çıkar</h2><p>{noProvider?"CV’den otomatik taslak çıkarmak için önce Ajanlar ve ayarlar ekranından bir sağlayıcı bağlayıp seçin.":"PDF, DOCX veya TXT dosyanızı ve açık GitHub depolarınızı kullanın."}</p>
  <div className="fields"><label>Kaynak CV<input type="file" accept=".pdf,.docx,.txt" onChange={e=>upload(e.target.files?.[0])}/></label><label>GitHub kullanıcı adı<input value={gh} onChange={e=>git(e.target.value)}/></label></div>
  <button disabled={busy||(!file&&!gh)} onClick={()=>run(extract)}><FileUp size={16}/>Taslak çıkar</button></section>
  <section><div className="row spread"><h2>Kişisel bilgiler</h2><span className="badge">{v?"Onay bekliyor":p.durum==="onayli"?"Onaylı sürüm "+p.profil_surumu:"Taslak"}</span></div>

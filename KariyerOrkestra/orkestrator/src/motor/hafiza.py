@@ -30,7 +30,21 @@ def baslat():
             veri = json_oku(ORNEK/path.name)
             if n == "tercihler":
                 veri.update(roller=[], sehirler=[], vatandaslik="belirtilmedi")
+            elif n == "ayarlar" and os.getenv("IZOLE_KABUL") != "1":
+                veri = dict(varsayilan=None, roller={}, zamanlama=False)
             yaz(n, path, veri)
+        elif n == "ayarlar" and os.getenv("IZOLE_KABUL") != "1":
+            mevcut = json_oku(path)
+            degisti = False
+            if (mevcut.get("varsayilan") or {}).get("saglayici") == "sahte":
+                mevcut["varsayilan"] = None
+                degisti = True
+            for rol, secim in list((mevcut.get("roller") or {}).items()):
+                if (secim or {}).get("saglayici") == "sahte":
+                    mevcut["roller"][rol] = None
+                    degisti = True
+            if degisti:
+                yaz("ayarlar", path, mevcut)
     if not ONAY.exists():
         yaz("onay-listesi", ONAY, [])
 

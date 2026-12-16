@@ -163,7 +163,9 @@ class Motor:
         tek = tur=="tek-ilan-hazirla"
         req = dict(tercihler=self.t, ilanlar=[data["ilan"]] if tek else data.get("ilanlar", []),
                    haric=[] if tek else [x["ilan"]["id"] for x in liste],
-                   dreamwork=data.get("dreamwork",True), lever=data.get("lever",self.t.get("lever",[])))
+                   dreamwork=data.get("dreamwork",True), lever=data.get("lever",self.t.get("lever",[])),
+                   panolar=data.get("panolar",self.t.get("panolar",[])),
+                   remotive=data.get("remotive",self.t.get("remotive",False)))
         async def kesif():
             return await http(ILAN+("/elle" if tek else "/kesif"), req)
         sonuc = await self.adim("ilan-kesfi", lambda: cagir(self.id,"ilan-kesfi",kesif,http))
