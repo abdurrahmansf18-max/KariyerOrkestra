@@ -63,3 +63,7 @@ Thumbs.db
 !/ajans/
 
 !/n8n/
+
+!/panel/
+node_modules/
+.next/

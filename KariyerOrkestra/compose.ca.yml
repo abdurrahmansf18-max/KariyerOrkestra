@@ -10,3 +10,6 @@ services:
       SSL_CERT_FILE: /run/secrets/ca
   cv-profil: *tls
   orkestrator: *tls
+  panel:
+    build:
+      secrets: [ca]

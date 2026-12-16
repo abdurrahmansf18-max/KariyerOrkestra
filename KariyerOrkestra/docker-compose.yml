@@ -4,3 +4,4 @@ include:
   - araclar/cv-profil/compose.yml
   - orkestrator/compose.yml
   - n8n/compose.yml
+  - panel/compose.yml

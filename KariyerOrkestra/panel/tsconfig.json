@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2020","lib":["dom","esnext"],"strict":true,"allowJs":true,"noEmit":true,"skipLibCheck":true,"esModuleInterop":true,"module":"esnext","moduleResolution":"bundler","isolatedModules":true,"jsx":"react-jsx","plugins":[{"name":"next"}]},"include":["src/**/*.ts","src/**/*.tsx",".next/types/**/*.ts"]}
