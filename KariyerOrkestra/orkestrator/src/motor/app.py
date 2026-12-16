@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import asyncio
+import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse, StreamingResponse, Response
 from jsonschema import ValidationError
@@ -27,7 +28,7 @@ async def hata(req, exc):
     return JSONResponse({"hata":"İstek doğrulanamadı veya araç kullanılamıyor"},422)
 
 
-for tip in [ValidationError, ValueError, TypeError, KeyError, OSError, RuntimeError]:
+for tip in [ValidationError, ValueError, TypeError, KeyError, OSError, RuntimeError, httpx.HTTPError]:
     app.add_exception_handler(tip, hata)
 
 
@@ -136,7 +137,11 @@ async def pdf(id:str):
     p = next((p for p in kutu() if p["id"]==id), None)
     if not p:
         raise HTTPException(404)
-    return Response(await http(CV+"/pdf/"+p["pdf"],raw=True), media_type="application/pdf")
+    from ortak import sha256_bayt
+    raw = await http(CV+"/pdf/"+p["pdf"],raw=True)
+    if sha256_bayt(raw) != p["sha256"]:
+        raise ValueError()
+    return Response(raw, media_type="application/pdf")
 
 
 @app.post("/csv")

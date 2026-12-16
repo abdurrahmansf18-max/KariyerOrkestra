@@ -103,6 +103,12 @@ class Motor:
         metin += " Özgeçmişimi değerlendirmenize sunarım. Teşekkürler."
         dil = self.t["cv_dili"]
         en = dil=="ingilizce" or (dil=="ilana_gore_otomatik" and " intern" in a["baslik"].lower())
+        if en:
+            beceriler = ", ".join(kayitlar[k].get("ad_en") or kayitlar[k]["ad"] for k in ids if k.startswith("bcr-"))
+            metin = f'Dear hiring team, I am applying for the {a["baslik"]} position.'
+            if beceriler:
+                metin += f" My relevant skills include {beceriler}."
+            metin += " Please find my CV attached. Thank you for your consideration."
         req = dict(kayitlar=ids, profil_surumu=p["profil_surumu"], sablon=self.t["sablon"], dil="en" if en else "tr")
         async def hazirla():
             doc = await http(CV+"/derle", req)
@@ -157,7 +163,7 @@ class Motor:
         tek = tur=="tek-ilan-hazirla"
         req = dict(tercihler=self.t, ilanlar=[data["ilan"]] if tek else data.get("ilanlar", []),
                    haric=[] if tek else [x["ilan"]["id"] for x in liste],
-                   dreamwork=data.get("dreamwork",True), lever=data.get("lever",[]))
+                   dreamwork=data.get("dreamwork",True), lever=data.get("lever",self.t.get("lever",[])))
         async def kesif():
             return await http(ILAN+("/elle" if tek else "/kesif"), req)
         sonuc = await self.adim("ilan-kesfi", lambda: cagir(self.id,"ilan-kesfi",kesif,http))
@@ -168,6 +174,9 @@ class Motor:
             if not isinstance(x["ilanlar"],list) or not set(x["ilanlar"])<={r["ilan"]["id"] for r in rows}:
                 raise Kusur("Kaynak dışı ilan seçilemez")
             return x["ilanlar"]
+        if tek and not rows:
+            olay(self.id,"uyari","İlan filtrelerden geçmedi")
+            return
         if rows:
             ids = await self.ajan("ilan-arastirici", dict(ilanlar=[x["ilan"] for x in rows], tercihler=self.t), filtre)
             for i,row in enumerate(rows,1):

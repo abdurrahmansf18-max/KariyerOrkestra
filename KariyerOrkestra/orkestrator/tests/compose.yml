@@ -1,0 +1,12 @@
+services:
+  panel:
+    image: kariyer-ajansi-v2-panel
+    ports: !reset []
+  orkestrator:
+    image: kariyer-ajansi-v2-orkestrator
+  ilan-servisi:
+    image: kariyer-ajansi-v2-ilan-servisi
+  cv-profil:
+    image: kariyer-ajansi-v2-cv-profil
+  n8n:
+    ports: !reset []

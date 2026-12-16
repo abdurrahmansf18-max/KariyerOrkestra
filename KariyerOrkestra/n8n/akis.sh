@@ -14,7 +14,7 @@ case "${1:-}" in
             cli publish:workflow --id="KariyerAkis0000$id"
         done
         compose restart n8n
-        compose up -d --no-deps --wait n8n
+        compose up -d --no-deps --no-recreate --wait n8n
         ;;
     zamanlama-ac)
         cli publish:workflow --id=KariyerAkis00003

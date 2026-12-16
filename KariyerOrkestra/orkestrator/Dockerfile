@@ -11,7 +11,7 @@ WORKDIR /app
 ENV PYTHONPATH=/app:/app/src HOME=/veri/oturumlar PYTHONDONTWRITEBYTECODE=1 TZ=Europe/Istanbul
 RUN --mount=type=bind,from=cli,source=/usr/local,target=/cli --mount=type=bind,target=/build \
     mkdir /veri && chown 10001:10001 /veri && cp -a /cli/bin/node /cli/bin/claude /cli/bin/codex /usr/local/bin/ \
-    && cp -a /cli/lib/node_modules /usr/local/lib/ && codex --version && claude --version \
+    && cp -a /cli/lib/node_modules /usr/local/lib/ && HOME=/tmp codex --version && HOME=/tmp claude --version \
     && cp -r /build/sozlesme /build/ajans /build/araclar/ortak.py /build/orkestrator/src /build/orkestrator/tests . && chmod -R a+rX /app
 USER 10001:10001
 CMD ["uvicorn","motor.app:app","--host","0.0.0.0","--port","8080","--no-access-log"]

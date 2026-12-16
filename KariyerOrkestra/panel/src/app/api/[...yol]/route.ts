@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 async function handle(req:NextRequest) {
+  if (!/^(127\.0\.0\.1|localhost|panel|\[::1\])(:[0-9]+)?$/.test(req.headers.get("host")||"")) return new Response(null,{status:403})
   const path = req.nextUrl.pathname.slice(4)
   if (!/^\/(profil|ayarlar|tercihler|saglayicilar|onay|csv|analiz|pdf|calistir|calistirmalar|sohbetler)(\/[a-zA-Z0-9_-]+)*$/.test(path)) return new Response(null,{status:404})
   const post = req.method==='POST'

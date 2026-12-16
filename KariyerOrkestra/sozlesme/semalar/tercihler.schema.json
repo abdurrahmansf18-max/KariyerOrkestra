@@ -106,6 +106,26 @@
     },
     "csv": {
       "type": "boolean"
+    },
+    "lever": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^https://jobs(\\.eu)?\\.lever\\.co/[a-zA-Z0-9_-]{1,65}/?$"
+          },
+          {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        ]
+      }
     }
   },
   "required": [

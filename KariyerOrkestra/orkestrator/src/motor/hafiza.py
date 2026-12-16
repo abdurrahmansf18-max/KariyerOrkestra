@@ -20,6 +20,7 @@ def baslat():
     os.umask(0o077)
     for p in (H, RUN, ROOT/"oturumlar", ROOT/"sohbetler", ROOT/"analiz"):
         p.mkdir(mode=0o700, parents=True, exist_ok=True)
+        p.chmod(0o700)
     for p in (ROL/"hafiza-sablonu").glob("*.md"):
         if not (H/p.name).exists():
             metin_yaz(H/p.name, p.read_text())

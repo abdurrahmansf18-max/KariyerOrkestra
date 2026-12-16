@@ -2,6 +2,8 @@ services:
   n8n:
     image: n8nio/n8n:2.50.14
     restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,size=128m","/home/node/.cache:uid=1000,gid=1000,mode=0700,size=128m"]
     ports:
       - "127.0.0.1:${N8N_PORT:-5678}:5678"
     environment:

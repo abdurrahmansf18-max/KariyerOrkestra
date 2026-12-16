@@ -19,7 +19,7 @@ export default function Kutu(){
  <h3 className="mt-6">Başvuru metni</h3><p>{p.metin}</p>
  {p.notlar?.map((s:string,i:number)=><blockquote key={i}>{s}</blockquote>)}
  <label className="mt-6">Karar veya düzenleme notu<textarea rows={3} value={note} onChange={e=>n(e.target.value)}/></label></section>
- <section><div className="row spread mb-3"><h2>CV önizlemesi</h2><a className="link" target="_blank" href={"/api/pdf/"+p.id}>PDF’yi aç ↗</a></div><iframe title="CV önizlemesi" src={"/api/pdf/"+p.id+"#toolbar=0"} className="w-full h-[65vh] rounded-lg"/></section></div>
+ <section><div className="row spread mb-3"><h2>CV önizlemesi</h2><a className="link" rel="noreferrer" target="_blank" href={"/api/pdf/"+p.id}>PDF’yi aç ↗</a></div><iframe title="CV önizlemesi" src={"/api/pdf/"+p.id+"#toolbar=0"} className="w-full h-[65vh] rounded-lg"/></section></div>
  <div className="row bar spread"><button disabled={busy||!note.trim()} onClick={()=>act()}><NotebookPen size={17}/>Not bırak</button>
  <div className="row"><button className="danger" disabled={busy} onClick={()=>act("reddedildi")}><X size={17}/>Reddet</button><button className="primary" disabled={busy} onClick={()=>act("hazir")}><Check size={17}/>Onayla</button></div></div></>}</>
 }

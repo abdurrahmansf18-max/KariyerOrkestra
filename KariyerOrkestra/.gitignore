@@ -1,9 +1,7 @@
-# Depoya yalnızca orkestra (eklenti) dosyaları girer
+# Uygulama kökünde yalnızca açıkça izin verilen bileşenler izlenir.
 /*
 !/.gitignore
 !/README.md
-!/.claude-plugin/
-!/cv-orkestra/
 
 # Kişisel veri ve gizli bilgi: asla depoya girmez
 .env
@@ -41,13 +39,8 @@ Thumbs.db
 # Web deployment configuration may contain provider credentials.
 .env.v1
 
-# V1 container build and deployment definitions.
-!/Dockerfile
 !/.dockerignore
-!/compose.yml
-!/Dockerfile.base
 !/.env.v1.example
-!/V1-WEB.md
 !/compose.ca.yml
 
 !/sozlesme/
@@ -67,3 +60,12 @@ Thumbs.db
 !/panel/
 node_modules/
 .next/
+**/oturumlar/
+**/veri/
+**/auth.json
+**/.codex/
+**/.claude/
+*.pem
+*.key
+*.pdf
+*.docx

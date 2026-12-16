@@ -9,7 +9,11 @@ services:
     environment:
       SSL_CERT_FILE: /run/secrets/ca
   cv-profil: *tls
-  orkestrator: *tls
+  orkestrator:
+    <<: *tls
+    environment:
+      SSL_CERT_FILE: /run/secrets/ca
+      NODE_EXTRA_CA_CERTS: /run/secrets/ca
   panel:
     build:
       secrets: [ca]

@@ -1,6 +1,5 @@
 """Kısa ömürlü giriş istemi yalnızca bellekte tutulur."""
 import asyncio
-import os
 import re
 from .taban import ADAPTOR
 from .metadata import env
@@ -13,8 +12,11 @@ async def izle(id, p):
         async with asyncio.timeout(300):
             while ham := await p.stdout.read(4096):
                 yazi = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", ham.decode(errors="replace"))
+                yazi = re.sub(r"(?i)(bearer |token[:= ]+|sk-)[^\s]+", "[gizlendi]", yazi)
                 aktif[id]["istem"] = (aktif[id]["istem"]+yazi)[-4096:]
             await p.wait()
+    except TimeoutError:
+        pass
     finally:
         if p.returncode is None:
             p.kill()

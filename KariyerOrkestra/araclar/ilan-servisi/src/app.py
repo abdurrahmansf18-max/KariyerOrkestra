@@ -16,6 +16,10 @@ def uygun(ilan, t):
         return False
     if ilan.get("son_tarih") and ilan["son_tarih"] < date.today().isoformat():
         return False
+    if t.get("pozisyon")=="yeni_mezun" and stajlar.STAJ.search(stajlar.kelimeler(ilan["baslik"])):
+        return False
+    if t.get("pozisyon") in ("yaz_staji","uzun_donem") and not stajlar.STAJ.search(stajlar.kelimeler(ilan["baslik"])):
+        return False
     return not any(sadelestir(x) in sadelestir(ilan["baslik"]) for x in t.get("istenmeyen", []))
 
 
