@@ -1,7 +1,7 @@
 # KariyerOrkestra → Kariyer Ajansı Kapsamlı Uygulama Yol Haritası (Kodlama Ajanı / Codex Devir Belgesi)
 
 > **Bu belgenin amacı:** Bu dosya, proje geçmişini ve önceki konuşmaları bilmeyen bir kodlama ajanının (ör. Codex) bulut ortamına (`kariyerorkestra-cloud`) bağlanıp mevcut `KariyerOrkestra` V1 kod tabanını, onaylanan **4 katmanlı Kariyer Ajansı** mimarisine eksiksiz ve adım adım dönüştürebilmesi için hazırlanmış **tek başvuru yol haritasıdır**.
-> **Durum:** Onaylı tasarım ve uygulama planı *(2026-12-16)*. Kodlamaya bu belgedeki Faz 0'dan başlanır.
+> **Durum:** Onaylı tasarım ve uygulama planı *(2026-12-16)*. Uygulama durumu ve doğrulama sonuçları `proje-ozeti.md` içinde tutulur.
 
 ---
 
@@ -287,7 +287,7 @@ Tek aday için sade, temiz sol menülü modern uygulama düzeni:
 
 ---
 
-## 5. Aşamalı Uygulama Planı (6 Faz)
+## 5. Aşamalı Uygulama Planı (Faz 0–6)
 
 Her faz kendi kabul ölçütleriyle doğrulanmadan bir sonraki faza geçilmez.
 

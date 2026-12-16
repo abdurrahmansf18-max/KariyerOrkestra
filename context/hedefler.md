@@ -4,17 +4,14 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Aktif hedefler
 
-1. **Yeni "Kariyer Ajansı" mimari ve geçiş planını son kez kilitlemek (Kodlama öncesi):** İki parçalı orkestra (Orkestra Motoru + Tak-Çıkar Sağlayıcı Katmanı + rol bazlı model atama), `n8n` otomasyon akışları, tek aday odaklı modern yönetim & onay paneli ve eksiksiz kullanıcı girdi ekranları (Aday Profili + Arama Tercihleri) için aşamalı geçiş planını hazırlamak.
-2. **Sadeleştirme ve temizlik (Kaldırılacakları ayıklamak):** Eski `bessar2004/cv-orkestra` eklenti artıklarını, yarı manuel dosya indir-yapıştır akışlarını, yerel bilgisayar köprü zorunluluğunu ve tek firmaya özel Lever gönderim kodunu kaldırmak; değerli çekirdeği (CV PDF, ilan temizleme, kanıtlı yabancı koşul, üniversite CSV) **Araçlar** katmanına taşımak.
-3. **4 katmanlı Kariyer Ajansı sistemini tamamen Docker içinde kurmak:** Modern Yönetim & Onay Paneli (Next.js + Tailwind CSS + TypeScript: Çalıştır, Canlı İzleme, Onay Kutusu, Şefle Sohbet, Başvuru Takip/Geçmiş, Analiz, dinamik Ajanlar/Ayarlar), iki parçalı Orkestra + `.md` Şef/5 uzman alt ajan + Yaşayan Hafıza ve `n8n` sabit iş akışlarını hayata geçirmek.
-4. **Dinamik çoklu abonelik yönetimini Docker içinde sağlamak:** Kullanıcının **Codex, Google Antigravity veya Claude Code** aboneliğini panelden bağlayabilmesi; her sağlayıcının gerçekten desteklediği yeteneklerin (model, düşünme seviyesi/efor, 5 saatlik/haftalık kota-limit, hesap değiştirme) otomatik ve dürüst biçimde gösterilmesi.
+1. **Gerçek abonelik oturumu ve canlı kullanıcı testi:** Yeni V2 panelde (`http://127.0.0.1:3000/ayarlar`) kullanıcının gerçek **Codex** veya **Claude Code** aboneliğini bağlayarak (isteğe bağlı `AGY_BINARY` ile `compose.agy.yml`) gerçek CV/ilan akışıyla uçtan uca duman testi yapmak.
+2. **Kullanıcı incelemesi ve `main` birleştirmesi:** Kullanıcı yeni V2 panelini ve `n8n` akışlarını gözle onayladıktan sonra `feat/kariyer-ajansi-v2` (`bc89c08`) dalını `main` dalına birleştirmek ve istenirse V1 konteynerinden geçişi tamamlamak.
 
 ## Öncelik sırası
 
-1. **Orkestra ve mimari netlik (En yüksek):** Kod yazmaya başlamadan önce orkestra akışı, zamanlama yaklaşımı ve sağlayıcı sınırlarının kesinleştirilmesi.
-2. **Temiz çekirdek + çoklu sağlayıcı Docker temeli:** Gereksiz yüklerin atılması, değerli araçların korunması ve `.md` rol dosyalarının tüm sağlayıcılarla (Codex, Antigravity, Claude Code) çalışması.
-3. **Yönetim & Onay Paneli deneyimi:** Tek tuşla çalıştırma, canlı izleme, Onay Kutusu, Şefle Sohbet ve başvuru/asistan takibi.
-4. **Analiz ve otomatik zamanlama:** Başvuru dönüş analizi ve isteğe bağlı günlük/haftalık zamanlı tarama.
+1. **Gerçek sağlayıcı oturumuyla uçtan uca doğrulama (En yüksek):** Gerçek profil, ilan araması, CV PDF ve Onay Kutusu akışını gerçek abonelikle doğrulamak.
+2. **`main` birleştirmesi ve canlı geçiş:** Onay sonrası `feat/kariyer-ajansi-v2` dalını ana dala alıp V2'yi varsayılan dağıtım hâline getirmek.
+3. **İsteğe bağlı geliştirmeler:** Kullanım geri bildirimlerine göre ek ilan kaynakları, `agy` ikilisi kurulumu veya panel iyileştirmeleri.
 
 ## Başarı ölçütleri
 
@@ -32,5 +29,6 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Tamamlanan veya geçerliliğini yitiren hedefler
 
+- **[Tamamlandı — 2026-12-17]** 4 katmanlı Kariyer Ajansı V2 sisteminin Faz 0–6 geliştirme, tam yığın Docker Compose kurulumu (`bc89c08`, `origin/feat/kariyer-ajansi-v2`), 13 JSON şeması, 17 servis birim testi, `n8n` akışları ve Chromium panel kabul testlerinin geçmesi.
 - **[Tamamlandı — 2026-12-16]** İlk V1 web uygulamasının (`staj_web.py`, Docker/minimal TeX Live, Dreamwork + Lever arama, 148 test) bulutta çalışır hâle getirilmesi, `origin/work` (`364427f`) dalına pushlanması ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirilmesi.
 - **[Yerini yeni mimariye bıraktı — 2026-12-16]** İlk V1'deki yarı manuel Markdown görev indir-yapıştır akışı, yerel bilgisayar köprü scripti zorunluluğu ve dar Lever otomatik gönderim hedefi; 4 katmanlı, tam Docker içi **Kariyer Ajansı** hedefine evrildi.

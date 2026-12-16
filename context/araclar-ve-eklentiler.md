@@ -78,3 +78,7 @@ Plugin, Hook ve CLI araçları kullanıcı onayıyla buraya eklenir.
 | `latexmk` / minimal TeX Live | CLI | Docker imajı içi (`Dockerfile` `sistem` katmanı) | `sade` ve `moderncv` LaTeX şablonlarından ATS-dostu CV PDF derleme | Sadece bu proje | aktif |
 | `ssh` | CLI | Kullanıcı bilgisayarı → `kariyerorkestra-cloud` | Bulut sunucu erişimi, `8765` web paneli tüneli ve `ajan.sock` yönlendirmesi | Sadece bu proje | aktif |
 | `codex` / `agy` | CLI | Kullanıcı bilgisayarı (isteğe bağlı · `staj_ajan_istemci.py`) | Resmî yerel abonelik CLI'larını SSH soket köprüsüyle V1 paneline bağlama | Sadece bu proje | isteğe bağlı / yapılandırılabilir |
+| `codex` ve `claude` | CLI | Bulutta V2 orkestrator Docker imajı | Sağlayıcı adaptörleri, gerçek oturum kullanıcıya ait | Sadece bu proje | Sürüm denetimi geçti |
+| `agy` | CLI | V2 orkestrator, isteğe bağlı `compose.agy.yml` | Antigravity adaptörü | Sadece bu proje | İkili kurulu değil, sözleşme sınandı |
+| `n8n` | CLI ve servis | Bulut, `n8n/compose.yml` | Beş sabit akış | Sadece bu proje | 2.50.14, zamanlama kapalı |
+| Chromium ve Playwright Core | Tarayıcı testi | Bulut, `panel/tests/Dockerfile` | İzole panel kabulü | Sadece bu proje | aktif |
