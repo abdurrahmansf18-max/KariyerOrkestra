@@ -75,6 +75,7 @@ Bu dosya projenin ana ve kalıcı çalışma talimatlarını içerir. Claude Cod
 ## Projeye özel kalıcı talimatlar
 
 - Bu proje (`KariyerOrkestra`), `sosyal-medya-ajans-otomasyonu` modelindeki **4 katmanlı Kariyer Ajansı** hedefine doğru ilerler: (1) Yönetim & Onay Paneli, (2) Sağlayıcıdan bağımsız Orkestra + `.md` tabanlı Şef/5 alt ajan + İki Katmanlı Hafıza, (3) Sabit İş Akışları, (4) Bağımsız Araçlar. Güncel durum ve kapsam için `context/proje-ozeti.md` okunur.
+- Çalışma düzeni iki ayrı alana bölünmüştür: yerel klasör (`/home/abdurrahman/Desktop/projects/Kariyer_orkestra`, `main` dalı) yalnızca proje hafızası içindir; tüm uygulama kodu, Docker ve test işlemleri SSH üzerinden bulutta (`ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra`, `feat/kariyer-ajansi-v2` dalı) yürütülür. Yerel klasöre uygulama kodu yazılmaz; bulutta `context/` değiştirilmez.
 - Tüm bileşenler (panel, orkestra, Codex/Google Antigravity/Claude Code sağlayıcıları, minimal TeX Live ve araçlar) yalnızca Docker konteynerinde çalışır; host işletim sistemine doğrudan paket kurulmaz.
 - Temel hafıza (`context/`) ile yaşayan hafıza/uygulama verisi (`veri/`) kesinlikle ayrı tutulur; `.env`, API anahtarları, oturum belirteçleri ve kişisel CV/başvuru verileri depoya veya bağlam dosyalarına yazılmaz.
 - Ajan rolleri modele bağımlı olmayan `.md` dosyalarıyla tanımlanır; CV üretimi yalnızca onaylı profil sürümüne dayanır (uydurma engeli), yabancı öğrenci koşulu kanıtla belirlenir ve hiçbir çıktı Onay Kutusundan geçmeden tamamlanmış sayılmaz.

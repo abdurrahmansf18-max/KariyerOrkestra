@@ -17,16 +17,20 @@
 - **Bulut çalışma alanı:** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra` (mevcut uygulama kodu `/workspace/KariyerOrkestra/KariyerOrkestra` altında).
 - **Mevcut canlı V1 tabanı:** `main` dalındaki `cbf3fc3` commit'i (`364427f` V1 web uygulaması + `2a71aa2` hafıza şablonu).
 
-### 1.3 Kodlama Ajanının Başlangıç Durumu (Ön Temizlik Tamamlandı)
-> **Hazır durum (`2026-12-16`):** Aşağıdaki hazırlıkların çoğu bulutta **önceden yapılmıştır**:
-> - Buluttaki eski kullanılmayan Docker konteyneri, 6 eski imaj, sahipsiz ara imajlar ve 4.66 GB build cache temizlendi (disk: **49 GB boş / %19 dolu**).
-> - `/workspace/KariyerOrkestra` deposunda `CLAUDE.md`, `AGENTS.md` ve `context/` görünür yapıldı (`sparse-checkout`) ve **`feat/kariyer-ajansi-v2`** dalı hazırlandı.
-> - Ölü Claude Code eklenti klasörleri (`.claude-plugin/`, `cv-orkestra/.claude-plugin/`, `.mcp.json`, `agents/`, `commands/`, `hooks/`, `skills/`) bu dalda temizlendi.
+### 1.3 Kodlama Ajanının Çalışma Düzeni ve Başlangıç Durumu (Laptop Codex CLI → Bulut SSH)
+> **Çalışma modeli:** Kodlama ajanı (Codex CLI) kullanıcının **laptopundaki yerel hafıza klasöründen** (`/home/abdurrahman/Desktop/projects/Kariyer_orkestra`) başlatılır:
+> - **Yerel klasör (`main` dalı):** Yalnızca proje hafızasını (`CLAUDE.md`, `AGENTS.md`, `context/`) okuma ve güncelleme alanıdır. **Buraya kesinlikle uygulama kodu, Docker dosyası veya canlı veri yazılmaz.**
+> - **Bulut sunucu (`ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra`, `feat/kariyer-ajansi-v2` dalı):** Tüm uygulama kodlama, git commit/push (kod için), Docker build/up ve test işlemleri SSH üzerinden bulutta yapılır. **Bulutta `context/` dosyalarını değiştirme** (hafıza güncellemeleri yalnızca yerelden yapılır; böylece iki dal arasında hafıza çakışması oluşmaz).
+
+> **Hazır durum (`2026-12-16`):** Bulutta ön temizlik tamamlanmıştır:
+> - Eski kullanılmayan Docker konteyneri, 6 eski imaj, sahipsiz ara imajlar ve 4.66 GB build cache temizlendi (disk: **49 GB boş / %19 dolu**).
+> - Bulutta `/workspace/KariyerOrkestra` deposunda **`feat/kariyer-ajansi-v2`** dalı hazırlandı (`origin/feat/kariyer-ajansi-v2`).
+> - Ölü Claude Code eklenti klasörleri (`.claude-plugin/`, `cv-orkestra/.claude-plugin/`, `.mcp.json`, `agents/`, `commands/`, `hooks/`, `skills/`) bu dalda temizlendi ve kalan 116 test Docker içinde geçti.
 
 Kodlamaya başlamadan önce yalnızca şu 3 kontrolü yap:
-1. `/workspace/KariyerOrkestra` içinde `feat/kariyer-ajansi-v2` dalında olduğunu (`git status -sb`) doğrula; `CLAUDE.md`, `context/README.md` ve bu yol haritasını tamamen oku.
-2. Çalışan canlı V1 konteynerine (`kariyerorkestra-v1-web-1`), `.env.v1` dosyasına ve canlı veri klasörüne (`CVO_DATA_DIR`) **dokunma / silme / commit etme**.
-3. `sosyal-medya-ajans-otomasyonu` deposunun `docker-compose.yml`, `sozlesme/README.md`, `orkestrator/README.md` ve `ajans/README.md` dosyalarını yapısal referans olarak incele (ancak orkestrayı Claude Code'a kilitleme — bkz. Bölüm 4.2) ve doğrudan **Faz 0**'dan (`sozlesme/`) başla.
+1. Yerelde `CLAUDE.md`, `AGENTS.md`, `context/README.md` ve bu yol haritasını tamamen oku.
+2. SSH üzerinden bulutta (`ssh kariyerorkestra-cloud 'cd /workspace/KariyerOrkestra && git status -sb'`) temiz `feat/kariyer-ajansi-v2` dalında olduğunu doğrula; canlı V1 konteynerine (`kariyerorkestra-v1-web-1`), `.env.v1` dosyasına ve canlı veri klasörüne (`CVO_DATA_DIR`) **dokunma / silme / commit etme**.
+3. `sosyal-medya-ajans-otomasyonu` deposunun `docker-compose.yml`, `sozlesme/README.md`, `orkestrator/README.md` ve `ajans/README.md` dosyalarını yapısal referans olarak incele (ancak orkestrayı Claude Code'a kilitleme — bkz. Bölüm 4.2) ve bulutta doğrudan **Faz 0**'dan (`sozlesme/`) başla. Her faz sonunda önemli kalıcı değişiklikleri yerel `context/` hafızasına işle.
 
 ---
 
