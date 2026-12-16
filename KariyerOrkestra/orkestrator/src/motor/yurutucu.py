@@ -165,7 +165,10 @@ class Motor:
                    haric=[] if tek else [x["ilan"]["id"] for x in liste],
                    dreamwork=data.get("dreamwork",True), lever=data.get("lever",self.t.get("lever",[])),
                    panolar=data.get("panolar",self.t.get("panolar",[])),
-                   remotive=data.get("remotive",self.t.get("remotive",False)))
+                   remotive=data.get("remotive",self.t.get("remotive",False)),
+                   jobspy=data.get("jobspy",self.t.get("jobspy",False)),
+                   apify=data.get("apify",self.t.get("apify",False)),
+                   apify_aktorler=data.get("apify_aktorler",self.t.get("apify_aktorler",[])))
         async def kesif():
             return await http(ILAN+("/elle" if tek else "/kesif"), req)
         sonuc = await self.adim("ilan-kesfi", lambda: cagir(self.id,"ilan-kesfi",kesif,http))

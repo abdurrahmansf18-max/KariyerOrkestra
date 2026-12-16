@@ -81,5 +81,7 @@ Plugin, Hook ve CLI araçları kullanıcı onayıyla buraya eklenir.
 | `codex` ve `claude` | CLI | Bulutta V2 orkestrator Docker imajı | Sağlayıcı adaptörleri, gerçek oturum kullanıcıya ait | Sadece bu proje | Sürüm denetimi geçti |
 | `agy` | CLI | V2 orkestrator, `orkestrator/compose.agy.yml` (`AGY_BINARY`, salt okunur) | Google Antigravity adaptörü (`1.5.32`, `--no-browser` giriş ve kota) | Sadece bu proje | aktif (yerel Docker) |
 | `cloudflared` | Docker servisi | `KariyerOrkestra/tunel/compose.yml` (`cloudflare/cloudflared:latest`) | Şifre korumalı panel için izole Cloudflare HTTPS tüneli (mobil erişim) | Sadece bu proje | aktif (yerel Docker) |
+| `python-jobspy` (`1.5.0`) | Kütüphane (Docker içi) | `KariyerOrkestra/araclar/ilan-servisi/Dockerfile` | Hesapsız LinkedIn & Indeed açık ilan araması (izole alt süreç, aç-kapa) | Sadece bu proje | aktif (yerel Docker) |
+| `Apify` REST bağlayıcısı | Harici yedek API | `araclar/ilan-servisi/src/apify_kaynak.py` (`APIFY_TOKEN` `.env`'de) | İsteğe bağlı yedek Kariyer.net / LinkedIn aktör entegrasyonu | Sadece bu proje | yedek / yapılandırılabilir |
 | `n8n` | CLI ve servis | Bulut, `n8n/compose.yml` | Beş sabit akış | Sadece bu proje | 2.50.14, zamanlama kapalı |
 | Chromium ve Playwright Core | Tarayıcı testi | Bulut, `panel/tests/Dockerfile` | İzole panel kabulü | Sadece bu proje | aktif |

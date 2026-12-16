@@ -3,6 +3,8 @@ services:
     build:
       context: ../..
       dockerfile: araclar/ilan-servisi/Dockerfile
+    environment:
+      APIFY_TOKEN: ${APIFY_TOKEN:-}
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

@@ -1,7 +1,7 @@
 from datetime import date
 
 from ortak import SEMA, KullaniciHatasi, sadelestir, sha256_metin, sun
-from . import platformlar, stajlar, staj_dizin
+from . import apify_kaynak, jobspy_kaynak, platformlar, stajlar, staj_dizin
 from .csv_liste import csv_liste
 from .ilanlar import kanonik_url, sirket_anahtari
 
@@ -84,6 +84,14 @@ def islem(method, path, data):
                 rem_ilan, rem_durum = platformlar.remotive_ilanlari()
                 durumlar.extend(rem_durum)
                 adaylar.extend(aktar(x, "remotive") for x in rem_ilan if x.get("url"))
+            if data.get("jobspy", False):
+                js_ilan, js_durum = jobspy_kaynak.ara(data.get("tercihler", {}))
+                durumlar.extend(js_durum)
+                adaylar.extend(aktar(x, "jobspy") for x in js_ilan if x.get("url"))
+            if data.get("apify", False):
+                ap_ilan, ap_durum = apify_kaynak.ara(data.get("apify_aktorler", []), data.get("tercihler", {}))
+                durumlar.extend(ap_durum)
+                adaylar.extend(aktar(x, "apify") for x in ap_ilan if x.get("url"))
         return dict(sonuclar=filtrele(adaylar, data.get("tercihler", {}), data.get("haric", [])),
                     durumlar=durumlar)
 

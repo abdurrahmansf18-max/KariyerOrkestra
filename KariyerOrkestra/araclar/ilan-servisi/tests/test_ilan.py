@@ -83,3 +83,15 @@ class Ilan(unittest.TestCase):
         self.assertEqual(len(filtrele([aktar(x, x["kaynak"]) for x in gh + ab + wk], {})), 3)
         self.assertEqual(len(filtrele([aktar(x, "remotive") for x in rm], {"calisma": ["uzaktan"]})), 1)
         self.assertEqual(filtrele([aktar(x, "remotive") for x in rm], {"calisma": ["ofis"]}), [])
+
+    def test_jobspy_ve_apify_yedek(self):
+        from src import apify_kaynak, jobspy_kaynak
+        from src.app import aktar, filtrele
+        js = jobspy_kaynak.ayristir([{"sirket": "Tekno", "pozisyon": "Software Intern", "sehir": "Ankara", "ulke": "Türkiye", "url": "https://www.linkedin.com/jobs/view/123", "metin": "Python internship"}])
+        self.assertEqual(len(filtrele([aktar(x, "jobspy") for x in js], {})), 1)
+        ap = apify_kaynak.ayristir([{"companyName": "Anka Yazılım", "jobTitle": "Yazılım Stajyeri", "city": "Ankara", "jobUrl": "https://www.kariyer.net/is-ilani/ornek-123", "descriptionText": "Python ve SQL stajı."}])
+        self.assertEqual(len(filtrele([aktar(x, "apify") for x in ap], {})), 1)
+        with patch.dict("os.environ", {"APIFY_TOKEN": ""}, clear=False):
+            liste, uyari = apify_kaynak.ara(["sahip~kariyer-net"], {})
+            self.assertEqual(liste, [])
+            self.assertTrue(uyari and "APIFY_TOKEN" in uyari[0])
