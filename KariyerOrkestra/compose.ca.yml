@@ -9,3 +9,4 @@ services:
     environment:
       SSL_CERT_FILE: /run/secrets/ca
   cv-profil: *tls
+  orkestrator: *tls

@@ -14,3 +14,9 @@
 !sozlesme/
 !sozlesme/**
 **/__pycache__/
+
+!orkestrator/
+!orkestrator/**
+!ajans/
+!ajans/**
+**/__pycache__/

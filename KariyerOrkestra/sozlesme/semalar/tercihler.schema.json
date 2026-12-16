@@ -5,6 +5,7 @@
   "properties": {
     "vatandaslik": {
       "enum": [
+        "belirtilmedi",
         "tc_vatandasi",
         "yabanci_ogrenci",
         "calisma_izni_var"

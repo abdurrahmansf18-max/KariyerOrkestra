@@ -1,0 +1,9 @@
+services:
+  orkestrator:
+    volumes:
+      - type: bind
+        source: ${AGY_BINARY:?Resmi Linux agy ikilisinin mutlak yolu}
+        target: /usr/local/bin/agy
+        read_only: true
+        bind:
+          create_host_path: false

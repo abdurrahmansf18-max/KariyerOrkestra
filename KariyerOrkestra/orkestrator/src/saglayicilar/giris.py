@@ -1,0 +1,37 @@
+"""Kısa ömürlü giriş istemi yalnızca bellekte tutulur."""
+import asyncio
+import os
+import re
+from .taban import ADAPTOR
+from .metadata import env
+
+aktif = {}
+
+
+async def izle(id, p):
+    try:
+        async with asyncio.timeout(300):
+            while ham := await p.stdout.read(4096):
+                yazi = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", ham.decode(errors="replace"))
+                aktif[id]["istem"] = (aktif[id]["istem"]+yazi)[-4096:]
+            await p.wait()
+    finally:
+        if p.returncode is None:
+            p.kill()
+            await p.wait()
+        aktif.pop(id,None)
+
+
+async def giris(id, data):
+    if id not in ADAPTOR:
+        raise ValueError()
+    if id not in aktif:
+        p = await asyncio.create_subprocess_exec(*ADAPTOR[id].giris, cwd="/tmp", env=dict(env(), BROWSER="false"),
+                                                 stdin=-1, stdout=-1, stderr=-2)
+        aktif[id] = dict(proc=p, istem="")
+        aktif[id]["task"] = asyncio.create_task(izle(id,p))
+    elif data.get("kod"):
+        p = aktif[id]["proc"]
+        p.stdin.write(data["kod"].strip().encode()+b"\n")
+        await p.stdin.drain()
+    return {"basladi":True}
