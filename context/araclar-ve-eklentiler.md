@@ -54,6 +54,11 @@ Kullanıcı onayıyla evrensel (global) kurulan yeni araçlar da buraya eklenir.
 
 | Araç | Tür | Konum / Ajan | Kullanım Amacı | Kapsam | Durum |
 |---|---|---|---|---|---|
+| `agy-customizations` | Skill | Antigravity (yerleşik / builtin) | Antigravity beceri, kural, eklenti, kanca ve MCP yapılandırma rehberi | Her projede geçerli | aktif |
+| `antigravity-guide` | Skill | Antigravity (yerleşik / builtin) | Antigravity özellikleri, CLI ve dokümantasyon rehberi | Her projede geçerli | aktif |
+| `conversations` | Skill | Antigravity (yerleşik / builtin) | Yerel Antigravity oturumlarını yönetme | Her projede geçerli | aktif |
+| `run-workflow` | Skill | Antigravity (yerleşik / builtin) | Çoklu ajan Python iş akışlarını (`run_workflow`) yazma ve yürütme | Her projede geçerli | aktif |
+| `firecrawl` | MCP | Antigravity (MCP) | Web sayfası kazıma, arama ve haritalama (araştırma gerektiğinde) | Her projede geçerli | aktif |
 
 ## Projeye özel araçlar (Sadece bu proje)
 
@@ -65,3 +70,11 @@ Plugin, Hook ve CLI araçları kullanıcı onayıyla buraya eklenir.
 
 | Araç | Tür | Konum / Ajan | Kullanım Amacı | Kapsam | Durum |
 |---|---|---|---|---|---|
+| `proje-hafizasi` | Skill | `.claude/skills/proje-hafizasi` · `.agents/skills/proje-hafizasi` | Proje bağlamını ve kaynak kayıtlarını güncelleme ve denetleme | Sadece bu proje | aktif |
+| `arac-onerisi` | Skill | `.claude/skills/arac-onerisi` · `.agents/skills/arac-onerisi` | GitHub ve dış kaynaklardan doğrulanmış araç/eklenti önerisi üretme | Sadece bu proje | aktif |
+| `mimari-3d` | Skill | `.claude/skills/mimari-3d` · `.agents/skills/mimari-3d` | Tek dosya etkileşimli 3B sistem mimarisi HTML'i üretme | Sadece bu proje | aktif |
+| `docker` / `docker compose` | CLI | Bulut sunucu (`kariyerorkestra-cloud` · `compose.yml` / `compose.ca.yml`) | V1 web panelini ve testlerini izole konteynerde derleme ve çalıştırma | Sadece bu proje | aktif |
+| `uv` (`0.13.9`) | CLI | Docker imajı içi (`Dockerfile` `bagimliliklar` katmanı) | `uv.lock` kilidine göre Python bağımlılıklarını kurma | Sadece bu proje | aktif |
+| `latexmk` / minimal TeX Live | CLI | Docker imajı içi (`Dockerfile` `sistem` katmanı) | `sade` ve `moderncv` LaTeX şablonlarından ATS-dostu CV PDF derleme | Sadece bu proje | aktif |
+| `ssh` | CLI | Kullanıcı bilgisayarı → `kariyerorkestra-cloud` | Bulut sunucu erişimi, `8765` web paneli tüneli ve `ajan.sock` yönlendirmesi | Sadece bu proje | aktif |
+| `codex` / `agy` | CLI | Kullanıcı bilgisayarı (isteğe bağlı · `staj_ajan_istemci.py`) | Resmî yerel abonelik CLI'larını SSH soket köprüsüyle V1 paneline bağlama | Sadece bu proje | isteğe bağlı / yapılandırılabilir |

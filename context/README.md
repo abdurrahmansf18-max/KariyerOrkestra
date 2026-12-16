@@ -16,8 +16,9 @@ Bu dosya `context/` klasörünün ana haritasıdır. Proje bağlamını tek baş
 - `kaynaklar/README.md`: Kaynak eklenecekse veya kaynaklara dayalı inceleme yapılacaksa.
 - `kaynaklar/kaynak-indeksi.md`: Belirli bir PDF, tablo, görsel, bağlantı, ses veya video aranıyorsa.
 - `araclar-ve-eklentiler.md`: Araç, eklenti, CLI, MCP veya skill ihtiyacı doğduğunda ya da yeni araç önerisi/kurulumu yapılacağında.
-- `v1-icin-okunmasi-gereken.md`: V1 kapsamı ve mimari kararlar netleştirilirken hızlı karar özeti olarak.
-- `v1-plan-degerlendirme.md`: `bessar2004/cv-orkestra` inceleme bulguları ve ayrıntılı V1 değerlendirmesi gerektiğinde.
+- `v1-icin-okunmasi-gereken.md`: V1 öncesi mimari taslağın kısa karar özeti (tarihsel referans için; aktif V1 durumu için `proje-ozeti.md` ve `kararlar.md` esas alınır).
+- `v1-icin-okunmasi-gereken.html`: `v1-icin-okunmasi-gereken.md` dosyasının HTML dışa aktarımı (tarihsel referans).
+- `v1-plan-degerlendirme.md`: `bessar2004/cv-orkestra` ilk kod incelemesi ve V1 öncesi taslak değerlendirmesi (tarihsel referans / V1.1 fikirleri incelenirken).
 
 ## Mevcut bağlam haritası
 
@@ -31,8 +32,9 @@ Bu dosya `context/` klasörünün ana haritasıdır. Proje bağlamını tek baş
 | `kaynaklar/kaynak-indeksi.md` | Projede bulunan gerçek kaynakların envanteri | Kanıt veya kaynak aranırken |
 | `kaynaklar/baglantilar.md` | İnternet ve çevrim içi kaynak kayıtları | Dış bağlantı gerektiğinde |
 | `araclar-ve-eklentiler.md` | Evrensel ve projeye özel araç envanteri ile GitHub ve dış doğrulama kaynakları | Araç gerektiğinde veya öneri/kurulum yapılırken |
-| `v1-icin-okunmasi-gereken.md` | V1 taslak değerlendirmesinin kısa karar özeti (3 tuzak, ertelenecekler, A/B/C mimari tablosu ve 5 soru) *(taslak)* | V1 kararları verilirken hızlı okuma için |
-| `v1-plan-degerlendirme.md` | `bessar2004/cv-orkestra` kod incelemesi ve ayrıntılı V1 kapsam/mimari değerlendirmesi *(taslak)* | Ayrıntılı teknik gerekçe ve mimari tasarım incelenirken |
+| `v1-icin-okunmasi-gereken.md` | V1 öncesi taslak değerlendirmesinin kısa karar özeti *(tarihsel taslak)* | İlk tasarım gerekçelerini veya ertelenen V1.1 konularını incelerken |
+| `v1-icin-okunmasi-gereken.html` | `v1-icin-okunmasi-gereken.md` dosyasının HTML çıktısı *(tarihsel taslak)* | Tarayıcıda okunabilir kısa karar özeti gerektiğinde |
+| `v1-plan-degerlendirme.md` | `bessar2004/cv-orkestra` kod incelemesi ve V1 öncesi ayrıntılı değerlendirme *(tarihsel taslak)* | Çekirdek kod mirasını veya V1.1 genişleme seçeneklerini incelerken |
 
 ## Yeni bağlam dosyası ekleme
 
