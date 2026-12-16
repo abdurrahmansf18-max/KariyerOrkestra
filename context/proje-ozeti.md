@@ -4,71 +4,71 @@ Bu dosya projenin ne olduğunu, neden var olduğunu, kapsamını ve mevcut durum
 
 ## Projenin adı
 
-**KariyerOrkestra** (çekirdek kod tabanı: `bessar2004/cv-orkestra` üzerine kurulu V1 Staj Web Uygulaması)
+**KariyerOrkestra** *(hedef mimari: Kariyer Ajansı — `sosyal-medya-ajans-otomasyonu` 4 katmanlı ajans modelinin CV, iş ve staj uyarlaması)*
 
 ## Kısa tanım
 
-KariyerOrkestra, Türkiye genelinde (Ankara öncelikli) giriş seviyesi yazılım stajlarını araştıran, yabancı öğrenci ve çalışma izni koşullarını ilan metnindeki doğrudan kanıta göre sınıflandıran, üniversite/asistan takibi için seçili firma listesini CSV olarak dışa aktaran, onaylı aday profilinden ATS-dostu LaTeX CV PDF'i üreten ve yalnızca yazılı yetkili/doğrulanmış işveren panolarında tekil insan onayıyla başvuru gönderimine izin veren Docker tabanlı web uygulamasıdır.
+KariyerOrkestra, Türkiye genelinde (Ankara öncelikli) giriş seviyesi yazılım stajı ve iş ilanlarını araştıran, yabancı öğrenci/çalışma izni koşullarını kanıtıyla değerlendiren, onaylı aday profilinden uydurmasız ilana özel CV PDF'i ve başvuru metni hazırlayan, tüm çıktıları tek bir **Onay Kutusu**nda kullanıcı onayına sunan ve **Şef + uzman alt ajanlar + yaşayan hafıza** düzeniyle çalışan Docker tabanlı yapay zekâ kariyer ajansıdır.
 
 ## Ana amaç
 
-Yazılım stajı arayan (özellikle Türkiye'de okuyan yabancı uyruklu veya giriş seviyesi) adayların:
+Yazılım stajı ve giriş seviyesi iş arayan adayların:
 
-- Türkiye'deki giriş seviyesi yazılım stajı ilanlarını tek panelde toplayıp tekilleştirmesini,
-- İlanlardaki yabancı öğrenci / vatandaşlık kısıtlarını metin kanıtıyla şeffaf biçimde ayırmasını,
-- Üniversite/asistan referans sürecine uygun seçili firma listesini güvenli CSV çıktısıyla üretmesini,
-- Onaylı profil kayıtlarına sıkı sıkıya bağlı kalarak uydurmasız, ilana özel LaTeX CV PDF'leri hazırlamasını,
-- Yapay zekâ ajanlarını (yerel abonelik CLI köprüsü, HTTP API veya çevrimdışı Markdown görevleri üzerinden) satıcı/IDE kilidi olmadan orkestre etmesini sağlamaktır.
+- Tek bir yönetim panelinden **Şefle sohbet ederek** hedeflerini ve tercihlerini yönetmesini,
+- Tek tuşla (veya zamanlamayla) ilan keşfi, uygunluk/yabancı koşul analizi, ilana özel CV PDF ve başvuru metni üretimini canlı izleyerek çalıştırmasını,
+- Tüm çıktıları **Onay Kutusu**nda önizleyip onaylamasını, reddetmesini veya not bırakmasını (notların yaşayan hafızaya işlenmesini),
+- Üniversite/asistan takibi için düzenli firma listesi (CSV/özet) ve tek tıkla başvuru durum takibi elde etmesini,
+- Tek bir yapay zekâ sağlayıcısına kilitlenmeden kendi aboneliğini (**Codex, Google Antigravity veya Claude Code**) Docker içinde bağlayıp model, düşünme seviyesi, kota ve hesap geçişini yönetmesini sağlamaktır.
 
-## Kapsama dahil olanlar
+## Kapsama dahil olanlar (Onaylanan Hedef Mimari)
 
-- **V1 Web Paneli (`staj_web.py` + `web_sablonlari/`):** Python standart kütüphanesi (`ThreadingHTTPServer`) + Jinja2 şablonlarıyla hafif, yerel porta (`127.0.0.1:8765`) bağlı web arayüzü (`/` Stajlar, `/profil`, `/cv/<id>`, `/ajanlar`, `/health`).
-- **Docker & Minimal TeX Live Dağıtımı (`Dockerfile`, `compose.yml`, `compose.ca.yml`):** Python 3.12 + `uv==0.13.9` (`uv.lock` kilidi) + minimal TeX Live (`latexmk`, `lmodern`, `texlive-fonts-recommended`, `texlive-lang-european`, `texlive-latex-extra`), salt-okunur konteyner dosya sistemi (`read_only: true`), non-root kullanıcı ve ayrı `CVO_DATA_DIR` veri birimi (`/veri`).
-- **İlan Keşfi ve Filtreleme (`stajlar.py`, `staj_dizin.py`, `ilanlar.py`):**
-  - Dreamwork Türkiye staj dizini (`dreamworkhq/Tech-Internships-2027/international/turkiye.md`) taraması,
-  - Lever salt okunur pano API'sinden (`api.lever.co` / `api.eu.lever.co`) ilan çekme,
-  - Elle ilan ekleme ve indirilen Markdown araştırma görevinden JSON dizi aktarımı,
-  - Son başvuru tarihi (`YYYY-AA-GG`, Türkiye saati) kaydı, panel ve CSV gösterimi,
-  - Türkiye ve giriş seviyesi yazılım stajı filtresi (uzman/kıdemli, 2+ yıl deneyim ve alan dışı başlıkların elenmesi),
-  - Kanıtlı yabancı öğrenci koşul sınıflandırması (`acik`, `kisit`, `teyit`) ve `web_ilan_ajan_notu` tablosuyla ajan kanıt notu saklama.
-- **Üniversite / Asistan Çıktısı:** Seçili firmalar için formül enjeksiyon korumalı CSV dışa aktarımı (`/liste.csv`).
-- **Profil ve CV PDF Üretimi (`staj_cv.py`, `profil.py`, `belgeler.py`, `sablonlar/`):**
-  - PDF, DOCX veya TXT CV yükleyip metin çıkarma ve profil taslağı oluşturma,
-  - Taslak inceleme ve sürüm onaylama (yalnızca onaylı profil sürümünden CV üretimi, uydurma engeli),
-  - Mevcut `sade` ve `moderncv` (eksik `fontawesome5` için `lmodern` yedekli) LaTeX şablonlarıyla ilana özel PDF derleme.
-- **Esnek Ajan Bağlantısı (`staj_ajan.py`, `staj_ajan_yerel.py`, `staj_ajan_istemci.py`, `v1_rolleri/`):**
-  - 5 odak V1 rol sözleşmesi (`ilan-arastirma.md`, `ilan-degerlendirme.md`, `orkestra.md`, `profil-cikar.md`, `profil-cv.md`),
-  - Kullanıcı bilgisayarındaki resmî Codex ve Google Antigravity CLI aboneliklerini SSH + Unix socket (`ajan.sock`) üzerinden panele bağlayan `staj_ajan_istemci.py` yardımcısı (oturum, model/düşünme seviyesi seçimi ve kalan kota görünümü),
-  - İsteğe bağlı OpenAI / Anthropic uyumlu HTTP uç desteği (`CVO_AGENT_*`),
-  - Ajan bağlantısı olmadan veya Claude Code ile kullanım için indirilebilir Markdown görev + JSON aktarım akışı.
-- **Yetkili Başvuru Gönderimi (`staj_gonderim.py`):** Yalnızca yazılı yetki ve doğrulanmış ilan listesi (`CVO_LEVER_APPLY_BOARD`, `CVO_LEVER_APPLY_KEY`, `CVO_LEVER_APPLY_POSTINGS`) tanımlı Lever panolarında tekil, paket SHA-256 + `onay_kodu` doğrulamalı insan onayıyla gönderim; belirsiz HTTP sonucunda yeniden gönderimin engellenmesi.
+### 1. Modern Yönetim ve Onay Paneli
+- **Arayüz mimarisi:** Mevcut basit sayfa-yenilemeli V1 arayüzü yerine, `sosyal-medya-ajans-otomasyonu` modelinde modern web paneli (Next.js + Tailwind CSS + TypeScript; temiz sol menü, canlı akış, yan yana PDF önizleme).
+- **Çalıştır & Canlı İzleme:** Akışı tek düğmeyle başlatma, adım adım canlı ilerleme izleme ve gerektiğinde iptal etme.
+- **Onay Kutusu:** Bulunan ilan, yabancı öğrenci uygunluk kanıtı, ilana özel CV PDF önizlemesi ve başvuru/e-posta metnini tek ekranda inceleyip **Onayla / Reddet / Not bırak** akışı.
+- **Şefle Sohbet:** Tercih belirtme ("Ankara dışını ele", "şu projeyi öne çıkar"), durum sorma ve çalıştırma isteme; kalıcı tercihlerin yaşayan hafızaya işlenmesi.
+- **Başvuru Takip / Geçmiş & Analiz:** Hazır başvuru paketleri (CV PDF + başvuru metni + başvuru bağlantısı + üniversite listesi), durum takibi (başvurdum, asistana iletildi, görüşme, teklif, olumsuz) ve başvuru dönüş analizi.
+- **Ajanlar & Ayarlar (Dinamik Çoklu Abonelik ve Rol Bazlı Model Yönetimi):** Kullanıcının **Codex, Google Antigravity veya Claude Code** aboneliğini Docker konteyneri içinde bağlaması; her sağlayıcı hangi yetenekleri destekliyorsa (model listesi, düşünme seviyesi/efor, 5 saatlik/haftalık kalan kullanım kotası, hesap değiştirme) panelde yalnızca onların dinamik olarak gösterilmesi; ayrıca kullanıcının varsayılan model yanında isterse her alt ajan rolüne esnek biçimde ayrı model/efor atayabilmesi.
+- **Aday Profili ve Arama Tercihleri (JSON'suz Kurulum ve Düzenleme):** Tek aday odaklı; CV yükleme + GitHub bağlantısıyla otomatik profil taslağı çıkarma, ardından tüm bölümleri (kişisel/bağlantılar, eğitim, deneyim, projeler, beceriler, diller, sertifikalar) normal kart/form ekranıyla istediği zaman düzenleyip onaylama; ek olarak vatandaşlık/çalışma izni, staj/iş türü ve dönem, şehir/uzaktan tercihi, hedef roller, hariç tutulacak firmalar ve CV dili/şablonu gibi arama tercihlerinin ayrı ve net bir ekrandan (veya Şefle sohbetle) yönetilmesi.
 
-## Kapsam dışında kalanlar
+### 2. İki Parçalı Orkestra, `.md` Alt Ajanlar ve İki Katmanlı Hafıza
+- **Parça A — Sabit Orkestra Motoru (sağlayıcıdan bağımsız):** İş sırası (kuyruk), adım adım yürütme, canlı olay akışı, iptal, sınırlı yeniden deneme ve önceki ajana geri gönderme + gerekçeli karar kaydı, Şefle Sohbet ve Yaşayan Hafıza yönetimi.
+- **Parça B — Tak-Çıkar Sağlayıcı Katmanı (Docker içinde):** İlgili `.md` rol dosyasını ve girdiyi seçili sağlayıcıda (**Codex, Google Antigravity veya Claude Code**) çalıştırıp sonucu Orkestra Motoruna döndüren adaptör katmanı.
+- **Model-bağımsız `.md` rol dosyaları:** Şef ve 5 uzman alt ajan (**Profil & GitHub Uzmanı**, **İlan Araştırıcı**, **Uygunluk & Koşul Denetçisi**, **CV & Başvuru Metni Yazarı**, **Başvuru Analizcisi**) salt `.md` rol tanımlarıyla her sağlayıcıda aynı kurallarla çalışır.
+- **İki katmanlı hafıza:**
+  - *Temel hafıza (`context/`):* Sistem kuralları, ajan rolleri, onay kuralları (depo içinde; ekip değiştirir, şef salt okur).
+  - *Yaşayan hafıza (`veri/hafiza/`):* Adayın onaylı profili, şehir/alan tercihleri, onay/ret notları, elenen firma kuralları ve başvuru dersleri (depoya girmez; şef yönetir).
 
-- Arka planda otomatik/planlı web tarama (`APScheduler`, `cron`, Windows Görev Zamanlayıcı).
-- Canlı Gmail otomatik gönderimi (`gmailmcp` + OAuth + `keyring`).
-- Kullanıcının rastgele PDF/LaTeX tasarımından yeni şablon çıkarma (`sablon-uyarlayici` / 5 GB tam TeX Live).
-- Onaysız, toplu veya yetkisiz işveren formlarına otomatik başvuru gönderimi.
-- Türkiye dışı veya kıdemli/uzman seviye iş ilanları.
-- Çok kullanıcılı kimlik doğrulama/oturum yönetimi (mevcut V1 tek veri klasörü / tek profil akışı üzerindedir).
-- Claude Code için doğrudan yerel abonelik soket köprüsü (kullanım koşulları gereği yalnızca Markdown görev aktarımı).
+### 3. Sabit İş Akışları ve Zamanlama (`n8n`)
+- Tekrarlı/sabit iş akışları (zamanlı günlük/haftalık ilan tarama, sıralı araç çağırma, onaya sunma, kayıt ve sağlık kontrolü) yapay zekâya boşa kota harcatmadan **n8n** üzerinden yürütülür.
+
+### 4. Bağımsız Araçlar (Korunacak Değerli Çekirdek)
+- **Uydurma engelli CV & Profil PDF motoru:** Onaylı profil sürümündeki kimliklerden `sade` / `moderncv` minimal TeX Live ile deterministik PDF derleme.
+- **İlan toplama ve tekilleştirme:** Türkiye + giriş seviyesi yazılım stajı/iş filtresi, son başvuru tarihi ve kopya ilan engelleme.
+- **Kanıtlı yabancı öğrenci / uygunluk sınıflandırması:** İlan metnindeki doğrudan alıntı kanıtına göre `acik` / `kisit` / `teyit` ayrımı (+ geliştirilebilir bilinen savunma/kamu firma listesi).
+- **Üniversite / asistan listesi:** Formül enjeksiyon korumalı CSV / özet çıktı.
+
+## Kapsam dışında kalanlar ve kaldırılacak mevcut yükler
+
+- **Kaldırılacak eski miras (`bessar2004/cv-orkestra` artıkları):** Kullanılmayan 9 eski alt ajan, eski slash komutları, Windows PowerShell zamanlayıcı, Windows `keyring` + `gmailmcp` parçaları ve özel tasarımdan şablon uyarlama (`sablon-uyarlayici`).
+- **Kaldırılacak yarı manuel akışlar:** "Markdown görev indir → başka yerde çalıştır → JSON geri yapıştır" akışı ve kullanıcı bilgisayarına ayrıca kurulan yerel köprü scripti bağımlılığı.
+- **Kaldırılacak dar başvuru gönderimi:** Yalnızca yazılı izinli tek şirket panosu tipine (Lever) özel otomatik form gönderim kodu.
+- **Kapsam dışı:** Onaysız/otomatik toplu başvuru gönderimi, yetkisiz kazıma veya erişim sınırlarını aşma, host işletim sistemine doğrudan paket kurulumu.
 
 ## Mevcut durum
 
-*Son doğrulama tarihi: 2026-12-16*
+*Son güncelleme: 2026-12-16*
 
-- **Bulut dağıtımı (çalışır durumda):** V1 web uygulaması `kariyerorkestra-cloud` sunucusunda Docker Compose (`kariyerorkestra-v1-web-1`, imaj `kariyerorkestra-v1-web:local`) üzerinde sağlıklı çalışmaktadır (`127.0.0.1:8765`, `/health` yanıtı `{"durum":"hazir"}`).
-- **Uygulama kodu (V1 çekirdeği tamamlandı, geliştirmeye açık):** `/workspace/KariyerOrkestra/KariyerOrkestra` altında `staj_web.py`, `stajlar.py`, `staj_dizin.py`, `staj_cv.py`, `staj_gonderim.py`, `staj_ajan.py`, `staj_ajan_yerel.py`, `staj_ajan_istemci.py`, `v1_rolleri/` (5 rol), `web_sablonlari/` (5 şablon), `Dockerfile`, `compose.yml`, `compose.ca.yml`, `V1-WEB.md` ve `test_staj_web.py` geliştirilmiştir. Docker konteyneri içinde tam test paketi (`test_*.py`) **148 testin tamamıyla (19 V1 web + 129 çekirdek, 4 platforma bağlı atlanan, 0 hata)** geçmektedir.
-- **Depo ve dal yapısı:** Yerel makinede `main` dalı yalnızca hafıza şablonunu (sparse-checkout), bulutta `work` dalı yalnızca `KariyerOrkestra/` uygulama kodunu (sparse-checkout) tutmaktadır. Buluttaki 29 dosyalık V1 çalışması (`364427f`, `origin/work`) ile yerel hafıza güncellemeleri `origin/main` dalında birleştirilmiştir. V1 öncesi plan değerlendirme belgeleri (`v1-plan-degerlendirme.md`, `v1-icin-okunmasi-gereken.md/.html`) tarihsel taslak olarak korunmaktadır.
-- **Sıradaki aşama:** V1 web panelinin gerçek staj arama akışıyla uçtan uca doğrulanması ve V1.1 ihtiyaçlarının (çoklu profil, ek asistan takip alanları, firma kısıt listesi vb.) netleştirilmesi.
+- **Çalışan V1 tabanı (bulutta canlı ve `main` dalında arşivlenmiş):** Buluttaki (`kariyerorkestra-cloud`) ilk V1 web paneli Docker Compose üzerinde çalışıyor (`127.0.0.1:8765`, `/health -> {"durum":"hazir"}`, 148 test geçti) ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirildi.
+- **Yeni yön kararı ve yol haritası hazır (uygulamaya henüz başlanmadı):** Mevcut V1'deki gereksiz/karmaşık parçaların temizlenip projenin `sosyal-medya-ajans-otomasyonu` modelindeki **4 katmanlı Kariyer Ajansı** yapısına dönüştürülmesi onaylandı. Başka bir kodlama ajanına (Codex) doğrudan devredilebilecek 6 fazlı tam uygulama planı ve bulut ortamı denetimi `context/kariyer-ajansi-yol-haritasi.md` dosyasına işlendi.
+- **Bulut geliştirme ortamı uygunluğu (`kariyerorkestra-cloud`):** 5 CPU, 30 GB boş RAM, Docker 29.9.2 ve Compose v2.40.3 ile hedef mimariye uygundur; ancak 21 GB boş disk alanı (küçük multi-stage imaj zorunluluğu), dolu host portları (`8000`, `8001`, `8080`, `8081`, `8082`, `8085` kesinlikle kullanılmamalı) ve headless bulut giriş akışı kısıtlarına dikkat edilmelidir.
+- **Sıradaki aşama:** Hazırlanan yol haritasını (`context/kariyer-ajansi-yol-haritasi.md`) kodlama ajanına (Codex) verip Faz 0'dan itibaren aşamalı geçişi başlatmak.
 
 ## Önemli konumlar
 
-- **GitHub deposu:** `https://github.com/abdurrahmansf18-max/KariyerOrkestra.git`
+- **GitHub deposu:** `https://github.com/abdurrahmansf18-max/KariyerOrkestra.git` (`main` dalı)
+- **Referans mimari deposu:** `https://github.com/abdurrahmansf18-max/sosyal-medya-ajans-otomasyonu`
 - **Yerel çalışma alanı (hafıza şablonu — `main` dalı):** `/home/abdurrahman/Desktop/projects/Kariyer_orkestra` (`CLAUDE.md`, `AGENTS.md`, `context/`, `ciktilar/`, `.agents/`, `.claude/`)
-- **Bulut çalışma alanı (uygulama kodu — `work` dalı):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
+- **Bulut çalışma alanı (mevcut V1 kodu):** `ssh kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`
 - **VS Code Remote SSH:** `code --new-window --remote ssh-remote+kariyerorkestra-cloud /workspace/KariyerOrkestra/KariyerOrkestra`
-- **Web paneli ve SSH tüneli:** `http://127.0.0.1:8765/` (`ssh -N -L 8765:127.0.0.1:8765 kariyerorkestra-cloud`)
-- **V1 kurulum ve işletim kılavuzu (bulutta):** `KariyerOrkestra/V1-WEB.md`
-- **V1 uygulama modülleri (bulutta):** `KariyerOrkestra/cv-orkestra/sunucu/src/cv_orkestra/staj*.py`, `v1_rolleri/`, `web_sablonlari/`
-- **Testler (bulutta):** `KariyerOrkestra/cv-orkestra/sunucu/testler/` (`test_staj_web.py`, `test_iskelet.py`, `test_akis.py`)
+- **Mevcut V1 web paneli ve tünel:** `http://127.0.0.1:8765/` (`ssh -N -L 8765:127.0.0.1:8765 kariyerorkestra-cloud`)

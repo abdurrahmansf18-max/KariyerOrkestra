@@ -4,34 +4,33 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Aktif hedefler
 
-1. **V1 web panelini gerçek staj arama akışıyla doğrulamak:** SSH tüneli üzerinden (`127.0.0.1:8765`) profil yükleme/onay, Türkiye staj dizini + Lever/Markdown ilan aktarımı, yerel abonelik ajan köprüsü (`staj_ajan_istemci.py`), üniversite CSV dışa aktarımı ve LaTeX CV PDF üretimini uçtan uca sınamak.
-2. **V1.1 kapsamını netleştirmek:** V1 kullanımı sonrasında çoklu profil (`profile_id`), gelişmiş asistan takip durumları/raporları ve firma/sektör kısıt listesi gibi genişlemelerin önceliğini kesinleştirmek.
+1. **Yeni "Kariyer Ajansı" mimari ve geçiş planını son kez kilitlemek (Kodlama öncesi):** İki parçalı orkestra (Orkestra Motoru + Tak-Çıkar Sağlayıcı Katmanı + rol bazlı model atama), `n8n` otomasyon akışları, tek aday odaklı modern yönetim & onay paneli ve eksiksiz kullanıcı girdi ekranları (Aday Profili + Arama Tercihleri) için aşamalı geçiş planını hazırlamak.
+2. **Sadeleştirme ve temizlik (Kaldırılacakları ayıklamak):** Eski `bessar2004/cv-orkestra` eklenti artıklarını, yarı manuel dosya indir-yapıştır akışlarını, yerel bilgisayar köprü zorunluluğunu ve tek firmaya özel Lever gönderim kodunu kaldırmak; değerli çekirdeği (CV PDF, ilan temizleme, kanıtlı yabancı koşul, üniversite CSV) **Araçlar** katmanına taşımak.
+3. **4 katmanlı Kariyer Ajansı sistemini tamamen Docker içinde kurmak:** Modern Yönetim & Onay Paneli (Next.js + Tailwind CSS + TypeScript: Çalıştır, Canlı İzleme, Onay Kutusu, Şefle Sohbet, Başvuru Takip/Geçmiş, Analiz, dinamik Ajanlar/Ayarlar), iki parçalı Orkestra + `.md` Şef/5 uzman alt ajan + Yaşayan Hafıza ve `n8n` sabit iş akışlarını hayata geçirmek.
+4. **Dinamik çoklu abonelik yönetimini Docker içinde sağlamak:** Kullanıcının **Codex, Google Antigravity veya Claude Code** aboneliğini panelden bağlayabilmesi; her sağlayıcının gerçekten desteklediği yeteneklerin (model, düşünme seviyesi/efor, 5 saatlik/haftalık kota-limit, hesap değiştirme) otomatik ve dürüst biçimde gösterilmesi.
 
 ## Öncelik sırası
 
-1. **Veri ve kod kaybını önleme (En yüksek):** Buluttaki tamamlanmış V1 çalışmasının sürüm kontrolüne alınıp uzak depoya aktarılması ve gizli ayarların (`.env.v1`, özel veri klasörü) kesinlikle dışarıda tutulması.
-2. **V1 iş akışının kararlı kullanımı:** İlan keşfi, kanıtlı yabancı öğrenci sınıflandırması, üniversite CSV listesi ve onaylı profilden PDF CV derlemesinin sorunsuz çalışması.
-3. **V1.1 genişlemeleri (V1 sabitlendikten sonra):** Çoklu profil, ek takip durumları/raporlar veya isteğe bağlı yeni ilan kaynakları.
+1. **Orkestra ve mimari netlik (En yüksek):** Kod yazmaya başlamadan önce orkestra akışı, zamanlama yaklaşımı ve sağlayıcı sınırlarının kesinleştirilmesi.
+2. **Temiz çekirdek + çoklu sağlayıcı Docker temeli:** Gereksiz yüklerin atılması, değerli araçların korunması ve `.md` rol dosyalarının tüm sağlayıcılarla (Codex, Antigravity, Claude Code) çalışması.
+3. **Yönetim & Onay Paneli deneyimi:** Tek tuşla çalıştırma, canlı izleme, Onay Kutusu, Şefle Sohbet ve başvuru/asistan takibi.
+4. **Analiz ve otomatik zamanlama:** Başvuru dönüş analizi ve isteğe bağlı günlük/haftalık zamanlı tarama.
 
 ## Başarı ölçütleri
 
-- Bulut web konteyneri (`kariyerorkestra-v1-web-1`) `http://127.0.0.1:8765/health` ucundan `{"durum":"hazir"}` yanıtı döndürür.
-- V1 web test paketi (`test_staj_web.py` — 19 test) ve çekirdek test paketi Docker konteyneri içinde hatasız geçer.
-- Üretilen CV PDF'leri yalnızca onaylı profil sürümündeki kimliklerden oluşur; uydurma içerik kabul edilmez.
-- CSV dışa aktarımı formül enjeksiyonuna karşı korumalıdır ve seçili firmaları son başvuru tarihiyle birlikte doğru verir.
-- Başvuru gönderimi yalnızca yazılı yetkili ve doğrulanmış Lever ilanlarında, tekil insan onayı ve paket bütünlüğü doğrulamasıyla çalışır; belirsiz ağ yanıtında yinelenen gönderim yapılmaz.
-- Depoda hiçbir zaman `.env.v1`, API anahtarı, token veya kişisel CV/veri dosyası yer almaz.
+- Sistemin tamamı (panel, orkestra, ajan sağlayıcıları, araçlar, TeX Live) yerel makineye paket kurmadan tek `docker compose` düzeniyle ayağa kalkar.
+- Kullanıcı panelden sağlayıcı (**Codex / Google Antigravity / Claude Code**), model ve düşünme seviyesini değiştirdiğinde aynı `.md` alt ajan rolleri ek düzenleme gerekmeden çalışır.
+- Destekleyen sağlayıcılarda kalan 5 saatlik/haftalık kullanım kotası ve hesap değiştirme panelde doğru görünür; desteklemeyen sağlayıcıda yanıltıcı veri üretilmez.
+- Çalıştırma sırasında canlı ilerleme, hata durumunda kontrollü yeniden deneme/geri gönderme ve kullanıcı iptali çalışır.
+- Üretilen her CV PDF'i yalnızca onaylı profil sürümündeki kimliklere dayanır (uydurma engeli) ve tüm çıktılar **Onay Kutusu**ndan geçmeden tamamlanmış/iletildi sayılmaz.
+- Şefle yapılan sohbetten çıkan kalıcı tercihler ve onay/ret notları **yaşayan hafızaya** (`veri/hafiza/`) işlenir ve sonraki çalıştırmalarda dikkate alınır.
+- Depoda hiçbir zaman `.env`, API anahtarı, oturum belirteci veya kişisel CV/başvuru verisi yer almaz.
 
 ## Zaman sınırları
 
-- Belirlenmiş katı bir teslim tarihi kaydedilmemiştir; proje Türkiye yazılım stajı başvuru dönemine paralel olarak pratik kullanım odaklı ilerlemektedir.
+- Belirlenmiş katı bir teslim tarihi kaydedilmemiştir; önce mimari ve orkestra tasarımı netleştirilecek, ardından aşamalı uygulamaya geçilecektir.
 
 ## Tamamlanan veya geçerliliğini yitiren hedefler
 
-- **[Tamamlandı — 2026-12-16]** `bessar2004/cv-orkestra` çekirdeği üzerine Docker tabanlı V1 web uygulamasının kurulması (`Dockerfile`, `compose.yml`, `compose.ca.yml`, `V1-WEB.md`, `staj_web.py`).
-- **[Tamamlandı — 2026-12-16]** Minimal TeX Live imajı ile `sade` ve `moderncv` (yedek `lmodern` destekli) LaTeX CV PDF derlemesinin konteyner içinde çalıştırılması.
-- **[Tamamlandı — 2026-12-16]** Dreamwork Türkiye staj dizini, Lever salt okunur arama, elle ekleme, Markdown araştırma JSON aktarımı, son başvuru tarihi ve kanıtlı yabancı öğrenci sınıflandırmasının (`acik`/`kisit`/`teyit`) uygulanması.
-- **[Tamamlandı — 2026-12-16]** Codex ve Google Antigravity için yerel abonelik ajan köprüsünün (`staj_ajan_istemci.py`, `staj_ajan_yerel.py`), OpenAI/Anthropic uyumlu HTTP uç desteğinin (`staj_ajan.py`) ve 5 V1 rol sözleşmesinin (`v1_rolleri/`) eklenmesi.
-- **[Tamamlandı — 2026-12-16]** Yetkili Lever panosu için tekil onaylı gönderim akışı (`staj_gonderim.py`) ve 148 testlik tam doğrulama paketinin (`test_staj_web.py` 19 + çekirdek 129, 4 atlanan, 0 hata) geçmesi.
-- **[Tamamlandı — 2026-12-16]** Buluttaki 29 dosyalık V1 web uygulaması değişikliklerinin `origin/work` (`364427f`) dalına pushlanması, yerel proje hafızasının bulut durumuyla hizalanması ve her ikisinin `origin/main` dalında birleştirilmesi.
-- **[Ertelendi / V1 kapsam dışı — 2026-12-16]** Arka plan planlı arama, canlı Gmail otomatik gönderimi ve özel tasarımdan şablon uyarlama (`sablon-uyarlayici`) V1 dışında bırakılmıştır.
+- **[Tamamlandı — 2026-12-16]** İlk V1 web uygulamasının (`staj_web.py`, Docker/minimal TeX Live, Dreamwork + Lever arama, 148 test) bulutta çalışır hâle getirilmesi, `origin/work` (`364427f`) dalına pushlanması ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirilmesi.
+- **[Yerini yeni mimariye bıraktı — 2026-12-16]** İlk V1'deki yarı manuel Markdown görev indir-yapıştır akışı, yerel bilgisayar köprü scripti zorunluluğu ve dar Lever otomatik gönderim hedefi; 4 katmanlı, tam Docker içi **Kariyer Ajansı** hedefine evrildi.

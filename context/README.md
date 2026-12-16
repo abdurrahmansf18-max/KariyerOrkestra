@@ -13,6 +13,7 @@ Bu dosya `context/` klasörünün ana haritasıdır. Proje bağlamını tek baş
 
 - `hedefler.md`: Önceliklendirme, planlama, strateji veya başarı değerlendirmesi yapılırken.
 - `kararlar.md`: Yeni karar alınırken, önceki bir karar sorgulanırken veya çelişki ihtimali varsa.
+- `kariyer-ajansi-yol-haritasi.md`: Yeni 4 katmanlı Kariyer Ajansı mimarisi, bulut ortamı kısıtları ve faz bazlı uygulama/devir planı gerektiğinde (Codex / kodlama ajanı için ana yol haritası).
 - `kaynaklar/README.md`: Kaynak eklenecekse veya kaynaklara dayalı inceleme yapılacaksa.
 - `kaynaklar/kaynak-indeksi.md`: Belirli bir PDF, tablo, görsel, bağlantı, ses veya video aranıyorsa.
 - `araclar-ve-eklentiler.md`: Araç, eklenti, CLI, MCP veya skill ihtiyacı doğduğunda ya da yeni araç önerisi/kurulumu yapılacağında.
@@ -28,6 +29,7 @@ Bu dosya `context/` klasörünün ana haritasıdır. Proje bağlamını tek baş
 | `hedefler.md` | Aktif hedefler, öncelikler ve başarı ölçütleri | Planlama ve önceliklendirmede |
 | `kurallar-ve-sinirlar.md` | Kalıcı kurallar, sınırlar, yasaklar ve yetki gerektiren alanlar | Her görevde |
 | `kararlar.md` | Kesinleşmiş kararlar, gerekçeleri ve durumları | Karar veya değişiklik öncesinde |
+| `kariyer-ajansi-yol-haritasi.md` | 4 katmanlı Kariyer Ajansı hedef mimarisi, bulut ortamı kısıtları, mevcut kod envanteri ve 6 fazlı uygulama yol haritası | Yeni mimariye geçiş, planlama veya kodlama ajanına (Codex) devir yapılırken |
 | `kaynaklar/README.md` | Kaynak sisteminin kullanım ve düzenleme kuralları | Kaynak işlemlerinde |
 | `kaynaklar/kaynak-indeksi.md` | Projede bulunan gerçek kaynakların envanteri | Kanıt veya kaynak aranırken |
 | `kaynaklar/baglantilar.md` | İnternet ve çevrim içi kaynak kayıtları | Dış bağlantı gerektiğinde |

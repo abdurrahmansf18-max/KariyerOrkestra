@@ -74,9 +74,9 @@ Bu dosya projenin ana ve kalıcı çalışma talimatlarını içerir. Claude Cod
 
 ## Projeye özel kalıcı talimatlar
 
-- Bu proje (`KariyerOrkestra`) tek GitHub deposunda (`abdurrahmansf18-max/KariyerOrkestra`) sparse-checkout ile iki ayrı görünümde yürütülür: yerelde proje hafızası (`context/`, `CLAUDE.md`, beceriler), bulutta (`kariyerorkestra-cloud` → `/workspace/KariyerOrkestra/KariyerOrkestra`) V1 Docker web uygulaması bulunur; aktif durum ve konumlar için `context/proje-ozeti.md` okunur.
-- Uygulama verisi (`CVO_DATA_DIR` / `/veri`) ile geliştirme hafızası (`context/`) kesinlikle ayrı tutulur; `.env.v1`, API anahtarları ve kişisel CV/başvuru verileri depoya veya bağlam dosyalarına yazılmaz.
-- Uygulama derleme, çalıştırma ve testleri yalnızca Docker ortamında (`compose.yml` / `Dockerfile`) yürütülür; host işletim sistemine doğrudan paket veya TeX Live kurulmaz.
-- CV üretimi yalnızca onaylı profil sürümüne dayanır; yabancı öğrenci koşulu yalnızca ilan metninden kanıtla belirlenir; canlı başvuru gönderimi yalnızca yazılı yetkili/doğrulanmış Lever ilanlarında tekil insan onayıyla yapılır ve gerçek firmalara deneme başvurusu gönderilmez.
+- Bu proje (`KariyerOrkestra`), `sosyal-medya-ajans-otomasyonu` modelindeki **4 katmanlı Kariyer Ajansı** hedefine doğru ilerler: (1) Yönetim & Onay Paneli, (2) Sağlayıcıdan bağımsız Orkestra + `.md` tabanlı Şef/5 alt ajan + İki Katmanlı Hafıza, (3) Sabit İş Akışları, (4) Bağımsız Araçlar. Güncel durum ve kapsam için `context/proje-ozeti.md` okunur.
+- Tüm bileşenler (panel, orkestra, Codex/Google Antigravity/Claude Code sağlayıcıları, minimal TeX Live ve araçlar) yalnızca Docker konteynerinde çalışır; host işletim sistemine doğrudan paket kurulmaz.
+- Temel hafıza (`context/`) ile yaşayan hafıza/uygulama verisi (`veri/`) kesinlikle ayrı tutulur; `.env`, API anahtarları, oturum belirteçleri ve kişisel CV/başvuru verileri depoya veya bağlam dosyalarına yazılmaz.
+- Ajan rolleri modele bağımlı olmayan `.md` dosyalarıyla tanımlanır; CV üretimi yalnızca onaylı profil sürümüne dayanır (uydurma engeli), yabancı öğrenci koşulu kanıtla belirlenir ve hiçbir çıktı Onay Kutusundan geçmeden tamamlanmış sayılmaz.
 - Ayrıntılı hedefler, kesinleşmiş kararlar ve güvenlik sınırları için `context/README.md` haritasından ilgili dosyalar (`hedefler.md`, `kararlar.md`, `kurallar-ve-sinirlar.md`, `araclar-ve-eklentiler.md`) kullanılır.
 
