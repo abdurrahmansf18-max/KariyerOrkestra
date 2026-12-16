@@ -1,0 +1,4 @@
+name: kariyer-ajansi-v2
+include:
+  - araclar/ilan-servisi/compose.yml
+  - araclar/cv-profil/compose.yml

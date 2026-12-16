@@ -1,0 +1,82 @@
+import base64
+import json
+import unittest
+from tempfile import TemporaryDirectory
+
+from ortak import KullaniciHatasi
+from sozlesme.dogrula import ROOT
+from src import app
+
+class Profil(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = app.depo = app.Depo(tmp.name)
+        self.p = json.loads((ROOT / "ornekler/profil.json").read_text())
+        self.v = app.islem("POST", "/taslak", self.p)["taslak"]["taslak_surumu"]
+        self.req = dict(sablon="sade", dil="tr", profil_surumu=1, kayitlar=["egt-1", "bcr-1"])
+
+    def onay(self):
+        app.islem("POST", "/onayla", {"taslak_surumu": self.v})
+
+    def test_uydurma(self):
+        with self.assertRaises(KullaniciHatasi):
+            app.derle(self.d, self.req)
+        self.onay()
+        for fark in [dict(kayitlar=["prj-yok"]), dict(profil_surumu=2), dict(kayitlar=[])]:
+            with self.assertRaises(ValueError):
+                app.derle(self.d, self.req | fark)
+        self.assertFalse((self.d.kok / "belgeler").exists())
+
+    def test_surum(self):
+        self.onay()
+        self.p["kisisel"]["sehir"] = "İzmir"
+        t = app.islem("POST", "/taslak", self.p)["taslak"]
+        self.assertFalse(t["kisisel"]["dogrulandi"])
+        with self.assertRaises(KullaniciHatasi):
+            self.onay()
+        self.v = t["taslak_surumu"]
+        self.onay()
+        self.assertEqual(app.profil.guncel_profil(self.d)["profil_surumu"], 2)
+
+    def test_metin(self):
+        data = dict(ad="cv.txt", veri=base64.b64encode(b"Python").decode())
+        self.assertEqual(app.islem("POST", "/metin", data)["metin"], "Python")
+
+    def test_pdf(self):
+        self.onay()
+        for sablon in ["sade", "moderncv"]:
+            with self.subTest(sablon=sablon):
+                self.req["sablon"] = sablon
+                out = app.derle(self.d, self.req)
+                pdf = app.oku(self.d, out["pdf"])
+                self.assertTrue(pdf.startswith(b"%PDF"))
+                self.assertEqual(app.derle(self.d, self.req), out)
+                (self.d.kok / "belgeler" / out["pdf"]).write_bytes(b"x")
+                with self.assertRaises(ValueError):
+                    app.oku(self.d, out["pdf"])
+
+    def test_baglanti(self):
+        import pymupdf
+        import docx
+        from io import BytesIO
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        from docx.opc.constants import RELATIONSHIP_TYPE as RT
+        url = "https://example.org/proje"
+        with pymupdf.open() as pdf:
+            page = pdf.new_page()
+            page.insert_text((40, 50), "Proje")
+            page.insert_link(dict(kind=pymupdf.LINK_URI, uri=url, **{"from":pymupdf.Rect(40,35,80,55)}))
+            ham = pdf.tobytes()
+        belge = docx.Document()
+        p = belge.add_paragraph()
+        link = OxmlElement("w:hyperlink")
+        link.set(qn("r:id"), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
+        link.append(p.add_run("Proje")._r)
+        p._p.append(link)
+        buf = BytesIO()
+        belge.save(buf)
+        for ad, icerik in [("a.pdf",ham), ("a.docx",buf.getvalue())]:
+            data = dict(ad=ad, veri=base64.b64encode(icerik).decode())
+            self.assertEqual(app.islem("POST", "/metin", data)["baglantilar"][0]["adres"], url)

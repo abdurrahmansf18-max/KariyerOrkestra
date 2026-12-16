@@ -55,3 +55,6 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.v1.example
+
+!/araclar/
+!/docker-compose.yml

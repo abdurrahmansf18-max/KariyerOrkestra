@@ -1,0 +1,19 @@
+services:
+  cv-profil:
+    build:
+      context: ../..
+      dockerfile: araclar/cv-profil/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:mode=1777,size=256m"]
+    volumes:
+      - cv-profil-veri:/veri
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u,json; assert json.load(u.urlopen('http://localhost:8080/saglik'))['durum']=='ok'"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 5s
+volumes:
+  cv-profil-veri: {}

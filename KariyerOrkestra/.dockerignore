@@ -8,3 +8,9 @@
 !cv-orkestra/sunucu/src/**
 **/__pycache__/
 **/*.pyc
+
+!araclar/
+!araclar/**
+!sozlesme/
+!sozlesme/**
+**/__pycache__/
