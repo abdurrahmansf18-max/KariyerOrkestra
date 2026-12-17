@@ -563,6 +563,8 @@ async def konus(id, soru="", dosyalar=None):
             pr = {"profil": None, "taslak": None}
         aktif_profil = pr.get("taslak") or pr.get("profil") or _bos_profil()
         dolu_bolum, eksik_bolum = _profil_ozeti(aktif_profil)
+        profil_onayli = bool(pr.get("profil") and pr["profil"].get("durum") == "onayli")
+        taslak_var = bool(pr.get("taslak"))
 
         veri = dict(
             soru=kullanici_metin,
@@ -570,7 +572,7 @@ async def konus(id, soru="", dosyalar=None):
             gecmis=gecmis[-16:],
             mevcut_profil=aktif_profil,
             tercihler=t,
-            profil_ozeti=dict(dolu=dolu_bolum, eksik=eksik_bolum),
+            profil_ozeti=dict(onayli=profil_onayli, taslak_var=taslak_var, dolu=dolu_bolum, eksik=eksik_bolum),
             bekleyen=sum(p["durum"] == "bekliyor" for p in json_oku(ONAY)),
         )
         x = await taban.calistir("sef", s, veri)
@@ -626,7 +628,23 @@ async def konus(id, soru="", dosyalar=None):
         elif tur == "belirsiz":
             not_ekle("hedefler", "doğrulanmamış · " + kullanici_metin)
         elif tur == "calistir" and x.get("akis") in ("kesif-ve-hazirlama", "analiz"):
-            metin += " " + basla(yurut, {"tur": x["akis"]})["id"]
+            if x["akis"] == "kesif-ve-hazirlama" and not profil_onayli:
+                dolu_son, eksik_son = _profil_ozeti(aktif_profil)
+                if taslak_var or taslak_guncellendi or dolu_son:
+                    taslak_guncellendi = True
+                    ek_notlar.append(
+                        "İlan keşfine başlamak için önce Aday profili ekranından bekleyen profil taslağını onaylaman gerekiyor. "
+                        "Onayladıktan sonra bana tekrar 'staj/ilan bul' demen yeterli."
+                    )
+                else:
+                    eksik_yazi = ", ".join(eksik_son) if eksik_son else "Kişisel bilgiler, Eğitim, Beceriler"
+                    ek_notlar.append(
+                        "İlan keşfine başlamadan önce onaylı bir profiline ihtiyacım var. "
+                        "Buraya CV’ni/belgelerini yükleyebilir ya da kısaca kendini, bölümünü ve becerilerini yazabilirsin; "
+                        f"taslağı hemen hazırlayayım (şu an boş bölümler: {eksik_yazi})."
+                    )
+            else:
+                metin += " " + basla(yurut, {"tur": x["akis"]})["id"]
 
         if ek_notlar:
             metin = metin.rstrip() + "\n\n" + "\n".join(ek_notlar)

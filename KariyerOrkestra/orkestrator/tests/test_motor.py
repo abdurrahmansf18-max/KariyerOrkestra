@@ -140,6 +140,19 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await sohbet.konus(c["id"], "", [{"ad": "x.exe", "veri": base64.b64encode(b"x").decode()}])
 
+            # Profil onaylı değilken 'ilan ara' çalıştırma açmaz, önce onay ister
+            with patch.object(sohbet, "basla") as mock_basla:
+                r_bekle = await sohbet.konus(c["id"], "Bana ilan ara")
+                mock_basla.assert_not_called()
+                self.assertIn("onaylaman gerekiyor", r_bekle["metin"])
+                self.assertTrue(r_bekle.get("taslak_guncellendi"))
+                # Profil onaylı olunca çalıştırmayı başlatır
+                depo["profil"] = {"durum": "onayli", "kisisel": {"ad_soyad": "Ali"}}
+                mock_basla.return_value = {"id": "2026-12-17-9"}
+                r_ok = await sohbet.konus(c["id"], "Bana ilan ara")
+                mock_basla.assert_called_once()
+                self.assertIn("2026-12-17-9", r_ok["metin"])
+
     async def test_sayfa_tasma_revize_ve_hafiza(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
