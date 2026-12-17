@@ -4,6 +4,8 @@ import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+import pymupdf
+
 from ortak import SEMA, json_oku, kilit, sha256_bayt, sun
 from . import belgeler, github, profil
 from .depo import Depo
@@ -11,27 +13,15 @@ from .depo import Depo
 depo = Depo(os.getenv("VERI", "/veri"))
 
 
-def derle(d, veri):
-    p = profil.guncel_profil(d)
-    SEMA["profil"].validate(p)
-    secim = veri["kayitlar"]
-    sablon = veri["sablon"]
-    if (p["profil_surumu"] != veri["profil_surumu"] or sablon not in ("moderncv", "sade")
-            or not isinstance(secim, list) or not secim or len(set(secim)) != len(secim)):
+def _sayfa_sayisi(pdf: bytes) -> int:
+    with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+        return len(doc)
+
+
+def _derle_ve_kaydet(d, p, icerik, sablon):
+    if sablon not in ("moderncv", "sade"):
         raise ValueError()
-    icerik = {"dil": veri["dil"], "bolumler": []}
-    kalan = set(secim)
-    for tur in profil.LISTE_BOLUMLERI:
-        ogeler = []
-        for kayit in p[tur]:
-            if kayit["id"] in kalan:
-                kalan.remove(kayit["id"])
-                maddeler = [dict(metin=m["metin"], kaynaklar=[m["id"]])
-                            for m in kayit.get("maddeler", [])]
-                ogeler.append(dict(profil_id=kayit["id"], maddeler=maddeler))
-        if ogeler:
-            icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
-    if kalan or any(s["onem"] == "kritik" for s in belgeler.icerik_denetle(p, icerik)):
+    if any(s["onem"] == "kritik" for s in belgeler.icerik_denetle(p, icerik)):
         raise ValueError()
     dizin = Path(str(belgeler.PAKET_SABLONLARI)) / sablon
     tex = belgeler._render(dizin, "cv.tex.j2", belgeler.baglam(p, icerik))
@@ -42,7 +32,67 @@ def derle(d, veri):
     with NamedTemporaryFile(dir=klasor, delete=False) as f:
         f.write(pdf)
     os.replace(f.name, klasor / (imza + ".pdf"))
-    return {"pdf": imza + ".pdf", "sha256": imza}
+    return {"pdf": imza + ".pdf", "sha256": imza, "sayfa_sayisi": _sayfa_sayisi(pdf)}
+
+
+def derle(d, veri):
+    p = profil.guncel_profil(d)
+    SEMA["profil"].validate(p)
+    secim = veri["kayitlar"]
+    sablon = veri["sablon"]
+    if (p["profil_surumu"] != veri["profil_surumu"] or sablon not in ("moderncv", "sade")
+            or not isinstance(secim, list) or not secim or len(set(secim)) != len(secim)):
+        raise ValueError()
+    ozel_maddeler = veri.get("maddeler") or {}
+    if not isinstance(ozel_maddeler, dict):
+        raise ValueError()
+    icerik = {"dil": veri["dil"], "bolumler": []}
+    ozet = veri.get("ozet")
+    if isinstance(ozet, dict) and str(ozet.get("metin") or "").strip():
+        icerik["ozet"] = {"metin": str(ozet["metin"]).strip(), "kaynaklar": list(ozet.get("kaynaklar") or [])}
+    kalan = set(secim)
+    for tur in profil.LISTE_BOLUMLERI:
+        ogeler = []
+        for kayit in p[tur]:
+            if kayit["id"] in kalan:
+                kalan.remove(kayit["id"])
+                kid = kayit["id"]
+                if kid in ozel_maddeler and isinstance(ozel_maddeler[kid], list):
+                    maddeler = [
+                        dict(metin=str(m["metin"]).strip(), kaynaklar=list(m.get("kaynaklar") or []))
+                        for m in ozel_maddeler[kid]
+                        if isinstance(m, dict) and str(m.get("metin") or "").strip()
+                    ]
+                else:
+                    maddeler = [dict(metin=m["metin"], kaynaklar=[m["id"]])
+                                for m in kayit.get("maddeler", [])]
+                ogeler.append(dict(profil_id=kid, maddeler=maddeler))
+        if ogeler:
+            icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
+    if kalan:
+        raise ValueError()
+    return _derle_ve_kaydet(d, p, icerik, sablon)
+
+
+def genel_cv(d, veri):
+    """İlana özel filtre olmadan, adayın onaylı profilinin tamamından genel CV PDF'i üretir."""
+    p = profil.guncel_profil(d)
+    SEMA["profil"].validate(p)
+    sablon = veri.get("sablon") or "sade"
+    dil = veri.get("dil") or "tr"
+    if dil not in ("tr", "en"):
+        dil = "tr"
+    icerik = {"dil": dil, "bolumler": []}
+    for tur in profil.LISTE_BOLUMLERI:
+        ogeler = []
+        for kayit in p[tur]:
+            if kayit.get("dogrulandi") is True:
+                maddeler = [dict(metin=m["metin"], kaynaklar=[m["id"]])
+                            for m in kayit.get("maddeler", [])]
+                ogeler.append(dict(profil_id=kayit["id"], maddeler=maddeler))
+        if ogeler:
+            icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
+    return _derle_ve_kaydet(d, p, icerik, sablon)
 
 
 def oku(d, ad):
@@ -82,6 +132,8 @@ def islem(method, path, data):
             return profil.profil_onayla(depo, data["taslak_surumu"])
         if path == "/derle":
             return derle(depo, data)
+        if path == "/genel-cv":
+            return genel_cv(depo, data or {})
 
 
 if __name__ == "__main__":

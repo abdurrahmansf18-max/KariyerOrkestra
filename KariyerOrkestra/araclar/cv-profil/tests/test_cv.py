@@ -74,12 +74,28 @@ class Profil(unittest.TestCase):
             with self.subTest(sablon=sablon):
                 self.req["sablon"] = sablon
                 out = app.derle(self.d, self.req)
+                self.assertEqual(out["sayfa_sayisi"], 1)
                 pdf = app.oku(self.d, out["pdf"])
                 self.assertTrue(pdf.startswith(b"%PDF"))
                 self.assertEqual(app.derle(self.d, self.req), out)
                 (self.d.kok / "belgeler" / out["pdf"]).write_bytes(b"x")
                 with self.assertRaises(ValueError):
                     app.oku(self.d, out["pdf"])
+
+    def test_ozel_ozet_ve_genel_cv(self):
+        self.onay()
+        out = app.derle(self.d, self.req | {
+            "ozet": {"metin": "Python ve yazılım stajı odaklı bilgisayar mühendisliği öğrencisi.", "kaynaklar": ["egt-1", "bcr-1"]},
+        })
+        self.assertEqual(out["sayfa_sayisi"], 1)
+        self.assertTrue(app.oku(self.d, out["pdf"]).startswith(b"%PDF"))
+        # Kanıtsız özet reddedilir
+        with self.assertRaises(ValueError):
+            app.derle(self.d, self.req | {"ozet": {"metin": "Uydurma özet", "kaynaklar": ["bcr-yok"]}})
+        # Genel CV ilansız olarak tüm onaylı kayıtlardan üretilir
+        genel = app.islem("POST", "/genel-cv", {"sablon": "sade", "dil": "tr"})
+        self.assertEqual(genel["sayfa_sayisi"], 1)
+        self.assertTrue(app.oku(self.d, genel["pdf"]).startswith(b"%PDF"))
 
     def test_baglanti(self):
         import pymupdf

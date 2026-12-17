@@ -1,7 +1,7 @@
 "use client"
 import {useEffect,useState} from "react"
 import Link from "next/link"
-import {Plus,Save,Check,MessagesSquare,ArrowRight} from "lucide-react"
+import {Plus,Save,Check,MessagesSquare,ArrowRight,FileDown} from "lucide-react"
 import {Title,Data,api,Select,HelpTip,useAction} from "../ui"
 
 const sections:Record<string,[string,string,string]>={
@@ -88,13 +88,14 @@ function clean(x:any):any{
 }
 
 export default function Page(){
- const [pref,tab]=useState(false),[p,set]=useState<Data>({kisisel:{}}),[t,setT]=useState<Data>({}),[v,version]=useState(0),[ready,load]=useState(false)
+ const [pref,tab]=useState(false),[p,set]=useState<Data>({kisisel:{}}),[t,setT]=useState<Data>({}),[v,version]=useState(0),[approved,setApproved]=useState(false),[ready,load]=useState(false)
  const {run,busy,notice}=useAction()
 
  async function refresh(){
   const [r,a]=await Promise.all([api("profil"),api("tercihler")])
   set(r.taslak||r.profil||{kisisel:{}})
   version(r.taslak?.taslak_surumu||0)
+  setApproved(r.profil?.durum==="onayli")
   setT(a||{})
   load(true)
  }
@@ -216,6 +217,9 @@ export default function Page(){
  </>}
  <div className="bar">{notice}<div className="row spread">
   <button className="primary" disabled={!ready||busy} onClick={()=>run(save,"Kaydedildi.")}><Save size={16}/>{pref?"Tercihleri kaydet":"Taslağı kaydet"}</button>
-  {!pref&&<button disabled={!v||busy} onClick={()=>run(async()=>{await api("profil/onayla",{taslak_surumu:v});await refresh()},"Profil onaylandı.")}><Check size={17}/>Profili onayla</button>}
+  {!pref&&<div className="row">
+   {approved&&<a className="button" target="_blank" rel="noreferrer" href="/api/profil/cv" title="İlana bağlı olmadan tüm onaylı profilinden genel CV PDF’i indir"><FileDown size={16}/>Genel CV (PDF)</a>}
+   <button disabled={!v||busy} onClick={()=>run(async()=>{await api("profil/onayla",{taslak_surumu:v});await refresh()},"Profil onaylandı.")}><Check size={17}/>Profili onayla</button>
+  </div>}
  </div></div></>
 }

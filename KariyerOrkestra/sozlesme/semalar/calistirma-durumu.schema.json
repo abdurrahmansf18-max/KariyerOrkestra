@@ -11,6 +11,7 @@
       "enum": [
         "kesif-ve-hazirlama",
         "tek-ilan-hazirla",
+        "paket-revize",
         "profil-cikar",
         "analiz"
       ]

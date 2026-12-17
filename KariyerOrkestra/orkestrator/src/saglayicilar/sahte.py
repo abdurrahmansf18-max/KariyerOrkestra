@@ -9,7 +9,19 @@ def yanit(rol, veri):
     if rol == "uygunluk-denetcisi":
         return veri["uygunluk"]
     if rol == "cv-basvuru-yazari":
-        return {"kayitlar": veri["kimlikler"], "giris": "ilgi"}
+        kimlikler = veri["kimlikler"]
+        if veri.get("duzeltme") and "sayfaya taştı" in str(veri["duzeltme"]) and len(kimlikler) > 1:
+            kimlikler = kimlikler[:1]
+        firma = (veri.get("ilan") or {}).get("firma", "Firma")
+        baslik = (veri.get("ilan") or {}).get("baslik", "Staj")
+        not_ek = f" ({veri['revize_notu']})" if veri.get("revize_notu") else ""
+        return {
+            "kayitlar": kimlikler,
+            "ozet": {"metin": f"{baslik} pozisyonuna odaklı aday özeti.", "kaynaklar": [kimlikler[0]]},
+            "maddeler": {},
+            "basvuru_metni": f"Merhaba {firma} ekibi, {baslik} pozisyonu için onaylı profilimdeki projelerle başvuruyorum.{not_ek}",
+            "giris": "basvuru",
+        }
     if rol == "basvuru-analizcisi":
         return {"ozet": f'{veri["basvuru"]} başvuru, {veri["donus"]} dönüş.', "oneriler":[]}
     soru = veri.get("soru", "").replace("İ", "i").replace("I", "ı").lower()

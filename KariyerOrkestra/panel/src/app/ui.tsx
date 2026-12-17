@@ -35,7 +35,7 @@ export function Select({name,value,options,set,tip}:{name:string,value:string,op
 }
 export function time(s:string){return new Date(s).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Istanbul"})}
 export const status:Data={bekliyor:"Onay bekliyor",hazir:"Hazır",reddedildi:"Reddedildi",basvuruldu:"Başvuruldu",asistana_iletildi:"Asistana iletildi",gorusme:"Görüşme",teklif:"Teklif",olumsuz:"Olumsuz",sirada:"Sırada",calisiyor:"Çalışıyor",tamamlandi:"Tamamlandı",iptal:"İptal edildi",hata:"Hata",acik:"Yabancı öğrencilere açık",kisit:"Kısıt var",teyit:"Teyit gerekli"}
-export const jobs:Data={"kesif-ve-hazirlama":"İlan keşfi ve hazırlık","tek-ilan-hazirla":"Tek ilan hazırlığı","profil-cikar":"Profil çıkarma",analiz:"Başvuru analizi"}
+export const jobs:Data={"kesif-ve-hazirlama":"İlan keşfi ve hazırlık","tek-ilan-hazirla":"Tek ilan hazırlığı","paket-revize":"Paket revizyonu","profil-cikar":"Profil çıkarma",analiz:"Başvuru analizi"}
 export function Badge({value}:{value:string}){return <span className={"badge "+value}>{status[value]||value}</span>}
 export async function start(tur:string,ek:Data={}){const r=await api("calistir",{tur,...ek});location.href="/canli?id="+r.id}
 export function Empty({children}:{children:React.ReactNode}){return <p className="py-6 text-center">{children}</p>}

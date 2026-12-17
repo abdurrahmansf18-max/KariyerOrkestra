@@ -13,7 +13,7 @@ async function handle(req: NextRequest) {
   if (post && (req.headers.get("x-ajans") !== "panel" || !req.headers.get("content-type")?.startsWith("application/json") ||
       (req.headers.has("origin") && new URL(req.headers.get("origin")!).host !== host))) return new Response(null, { status: 403 })
   if (Number(req.headers.get("content-length")) > 36000000) return new Response(null, { status: 413 })
-  const r = await fetch("http://orkestrator:8080" + path, {
+  const r = await fetch("http://orkestrator:8080" + path + (req.nextUrl.search || ""), {
     cache: "no-store", method: req.method,
     headers: { "content-type": "application/json" }, body: post ? await req.text() : undefined, signal: req.signal,
   })

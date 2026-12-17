@@ -52,7 +52,23 @@ def baslat():
 def not_ekle(ad, metin):
     path = H/f"{ad}.md"
     with kilit(path.with_suffix(".kilit")):
-        metin_yaz(path, path.read_text() + f"\n- {simdi()} {metin.strip()}\n")
+        mevcut = path.read_text() if path.exists() else f"# {ad}\n"
+        metin_yaz(path, mevcut + f"\n- {simdi()} {metin.strip()}\n")
+
+
+def oku_hafiza(sinir=1500):
+    """Yaşayan hafıza dosyalarının son kayıtlarını ajanlara aktarmak için okur."""
+    adlar = {
+        "aday_tercihleri": "aday-tercihleri.md",
+        "elenen_firmalar": "elenen-firmalar.md",
+        "basvuru_dersleri": "basvuru-dersleri.md",
+        "hedefler": "hedefler.md",
+    }
+    sonuc = {}
+    for anahtar, dosya in adlar.items():
+        p = H / dosya
+        sonuc[anahtar] = p.read_text()[-sinir:].strip() if p.exists() else ""
+    return sonuc
 
 
 def tercih(veri):
@@ -70,6 +86,23 @@ def paket_ekle(paket):
         if paket["durum"] != "bekliyor":
             raise ValueError()
         yaz("onay-listesi", ONAY, liste+[paket])
+
+
+def paket_guncelle(id, yeni, revize_notu=None):
+    with kilit(ONAY.with_suffix(".kilit")):
+        liste = json_oku(ONAY)
+        p = next((x for x in liste if x["id"]==id), None)
+        if not p or p["durum"] != "bekliyor":
+            raise ValueError()
+        for k in ("profil_surumu", "kayitlar", "metin", "pdf", "sha256", "sayfa_sayisi"):
+            if k in yeni and yeni[k] is not None:
+                p[k] = yeni[k]
+        if revize_notu:
+            p.setdefault("notlar", []).append("Revizyon: " + revize_notu.strip())
+        yaz("onay-listesi", ONAY, liste)
+        if revize_notu:
+            not_ekle("basvuru-dersleri", f"REVİZYON · {p['ilan']['firma']} · {p['ilan']['baslik']} · {revize_notu.strip()}")
+        return p
 
 
 def degistir(id, data):
@@ -91,6 +124,9 @@ def degistir(id, data):
         if data.get("not"):
             p.setdefault("notlar", []).append(data["not"])
         yaz("onay-listesi", ONAY, liste)
-        if data.get("not"):
-            not_ekle("basvuru-dersleri", id+" "+data["not"])
+        if yeni == "reddedildi":
+            neden = (data.get("not") or "Kullanıcı tarafından reddedildi").strip()
+            not_ekle("basvuru-dersleri", f"RED · {p['ilan']['firma']} · {p['ilan']['baslik']} · {neden}")
+        elif data.get("not"):
+            not_ekle("basvuru-dersleri", f"{p['ilan']['firma']} · {p['ilan']['baslik']} · {data['not'].strip()}")
         return p

@@ -139,3 +139,77 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
                 await sohbet.konus(c["id"], "", dosya * 6)
             with self.assertRaises(ValueError):
                 await sohbet.konus(c["id"], "", [{"ad": "x.exe", "veri": base64.b64encode(b"x").decode()}])
+
+    async def test_sayfa_tasma_revize_ve_hafiza(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        kok = Path(tmp.name)
+        (kok / "hafiza").mkdir()
+        (kok / "calistirmalar").mkdir()
+        for f in ("aday-tercihleri.md", "elenen-firmalar.md", "basvuru-dersleri.md", "hedefler.md"):
+            (kok / "hafiza" / f).write_text("# Baslik\n")
+        json_yaz(kok / "ayarlar.json", dict(varsayilan=dict(saglayici="sahte", model="test", efor=None), roller={}, zamanlama=False))
+        json_yaz(kok / "tercihler.json", dict(vatandaslik="tc_vatandasi", cv_dili="turkce", sablon="sade"))
+        json_yaz(kok / "onay-listesi.json", [])
+
+        profil_onayli = {
+            "sema_surumu": 1, "profil_surumu": 1, "durum": "onayli",
+            "kisisel": {"ad_soyad": "Ali Yılmaz", "dogrulandi": True},
+            "egitim": [{"id": "egt-1", "kurum": "ODTÜ", "dogrulandi": True}],
+            "deneyim": [], "projeler": [],
+            "beceriler": [{"id": "bcr-1", "ad": "Python", "dogrulandi": True}],
+            "diller": [], "sertifikalar": [],
+        }
+        ilan = {
+            "id": "ilan-1", "firma": "OrnekTech", "baslik": "Python Stajyeri",
+            "konum": "Ankara", "url": "https://example.org/ilan", "metin": "Python yaz stajı ilanı.",
+            "kaynak": "greenhouse",
+        }
+        uygunluk = {"ilan_id": "ilan-1", "kosul": "teyit", "kanit": "", "gerekce": "Teyit gerekli"}
+        derle_sayac = {"n": 0}
+        sha = "a" * 64
+
+        async def sahte_http(url, data=None, raw=False):
+            if url.endswith("/profil"):
+                return {"profil": profil_onayli, "taslak": None}
+            if url.endswith("/derle"):
+                derle_sayac["n"] += 1
+                # İlk derlemede 2 sayfa simüle et → otomatik 1 sayfa kısaltma turunu tetikle
+                return {"pdf": sha + ".pdf", "sha256": sha, "sayfa_sayisi": 2 if derle_sayac["n"] == 1 else 1}
+            raise AssertionError(url)
+
+        async def direkt_cagir(id, ad, fn, http_fn):
+            return await fn()
+
+        run_id = "2026-12-17-1"
+        (kok / "calistirmalar" / run_id).mkdir()
+        with patch.object(hafiza, "ROOT", kok), patch.object(hafiza, "H", kok / "hafiza"), \
+             patch.object(hafiza, "ONAY", kok / "onay-listesi.json"), \
+             patch.object(yurutucu, "ROOT", kok), patch.object(yurutucu, "H", kok / "hafiza"), \
+             patch.object(yurutucu, "ONAY", kok / "onay-listesi.json"), \
+             patch.object(olaylar, "RUN", kok / "calistirmalar"), \
+             patch.object(yurutucu, "http", side_effect=sahte_http), \
+             patch.object(yurutucu, "cagir", side_effect=direkt_cagir), \
+             patch.dict(os.environ, {"IZOLE_KABUL": "1"}):
+            olaylar.durum(run_id, "sirada", tur="tek-ilan-hazirla")
+            m = yurutucu.Motor(run_id)
+            await m.paket(1, {"ilan": ilan, "uygunluk": uygunluk}, profil_onayli)
+            self.assertEqual(derle_sayac["n"], 2)
+            liste = json_oku(kok / "onay-listesi.json")
+            self.assertEqual(len(liste), 1)
+            self.assertEqual(liste[0]["sayfa_sayisi"], 1)
+            self.assertEqual(liste[0]["kayitlar"], ["egt-1"])
+            self.assertIn("OrnekTech", liste[0]["metin"])
+
+            # Paket revizyonu mevcut paketi günceller ve yaşayan hafızaya işler
+            run2 = "2026-12-17-2"
+            (kok / "calistirmalar" / run2).mkdir()
+            olaylar.durum(run2, "sirada", tur="paket-revize")
+            await yurutucu.Motor(run2).yurut({"tur": "paket-revize", "paket_id": liste[0]["id"], "not": "Daha kısa yaz"})
+            guncel = json_oku(kok / "onay-listesi.json")[0]
+            self.assertIn("Daha kısa yaz", guncel["metin"])
+            self.assertIn("REVİZYON", hafiza.oku_hafiza()["basvuru_dersleri"])
+
+            # Reddetme otomatik olarak yaşayan hafızaya işlenir
+            hafiza.degistir(guncel["id"], {"durum": "reddedildi", "not": "Sektör ilgisiz"})
+            self.assertIn("RED · OrnekTech", hafiza.oku_hafiza()["basvuru_dersleri"])

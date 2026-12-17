@@ -29,7 +29,8 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Tamamlanan veya geçerliliğini yitiren hedefler
 
-- **[Tamamlandı — 2026-12-17]** Açılır-kapanır yan panel, tüm alanları isteğe bağlı ve `?` açıklamalı `Profilim` / `Arama tercihleri`, Şef’e çoklu dosya yükleme + taslak doldurma + çakışma onayı, rol bazlı model/efor önerileri ve koyu-ışıklandırmalı premium panel teması (21 birim testi + 13 şema + canlı panel duman testi OK).
+- **[Tamamlandı — 2026-12-17]** Kapsamlı model-bağımsız ajan `.md` rolleri, kanıtlı ilana özel CV + ön yazı + 1 sayfa taşma denetimi, ilansız **Genel CV (PDF)** indirme, Onay Kutusu **Notla revize et** ve tüm ajanlara bağlı aktif yaşayan hafıza (23/23 birim testi + 13 şema + canlı duman testi OK).
+- **[Tamamlandı — 2026-12-17]** Açılır-kapanır yan panel, tüm alanları isteğe bağlı ve `?` açıklamalı `Profilim` / `Arama tercihleri`, Şef’e çoklu dosya yükleme + taslak doldurma + çakışma onayı, rol bazlı model/efor önerileri ve tek sabit marka rengiyle Koyu/Aydınlık mod (21 birim testi + 13 şema + canlı panel duman testi OK).
 - **[Tamamlandı — 2026-12-17]** 4 katmanlı Kariyer Ajansı V2 sisteminin Faz 0–6 geliştirme, tam yığın Docker Compose kurulumu (`bc89c08`, `origin/feat/kariyer-ajansi-v2`), 13 JSON şeması, 17 servis birim testi, `n8n` akışları ve Chromium panel kabul testlerinin geçmesi.
 - **[Tamamlandı — 2026-12-16]** İlk V1 web uygulamasının (`staj_web.py`, Docker/minimal TeX Live, Dreamwork + Lever arama, 148 test) bulutta çalışır hâle getirilmesi, `origin/work` (`364427f`) dalına pushlanması ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirilmesi.
 - **[Yerini yeni mimariye bıraktı — 2026-12-16]** İlk V1'deki yarı manuel Markdown görev indir-yapıştır akışı, yerel bilgisayar köprü scripti zorunluluğu ve dar Lever otomatik gönderim hedefi; 4 katmanlı, tam Docker içi **Kariyer Ajansı** hedefine evrildi.

@@ -41,7 +41,13 @@
             "enum": [
               "elle",
               "dreamwork",
-              "lever"
+              "lever",
+              "greenhouse",
+              "ashby",
+              "workable",
+              "remotive",
+              "jobspy",
+              "apify"
             ]
           },
           "son_tarih": {
@@ -163,6 +169,10 @@
       "takip": {
         "type": "string",
         "format": "date"
+      },
+      "sayfa_sayisi": {
+        "type": "integer",
+        "minimum": 1
       }
     },
     "required": [

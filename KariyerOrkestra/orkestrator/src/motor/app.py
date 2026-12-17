@@ -115,6 +115,20 @@ async def profil():
     return await http(CV+"/profil")
 
 
+@app.get("/profil/cv")
+async def genel_cv(sablon:str="", dil:str=""):
+    from ortak import sha256_bayt
+    t = json_oku(h.ROOT/"tercihler.json") or {}
+    s = sablon if sablon in ("sade", "moderncv") else (t.get("sablon") or "sade")
+    d = dil if dil in ("tr", "en") else ("en" if t.get("cv_dili") == "ingilizce" else "tr")
+    doc = await http(CV+"/genel-cv", {"sablon": s, "dil": d})
+    raw = await http(CV+"/pdf/"+doc["pdf"], raw=True)
+    if sha256_bayt(raw) != doc["sha256"]:
+        raise ValueError()
+    return Response(raw, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="genel-cv-{d}.pdf"'})
+
+
 @app.post("/profil/{op}")
 async def guncelle(op:str,data:dict):
     if op not in ("taslak","onayla"):
