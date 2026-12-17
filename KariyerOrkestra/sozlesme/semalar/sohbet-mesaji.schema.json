@@ -28,6 +28,85 @@
     "model": {
       "type": "string",
       "pattern": "\\S"
+    },
+    "dosyalar": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ad": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "boyut": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ad",
+          "boyut"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "taslak_guncellendi": {
+      "type": "boolean"
+    },
+    "bekleyen_degisiklik": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "durum": {
+          "enum": [
+            "bekliyor",
+            "onaylandi",
+            "reddedildi"
+          ]
+        },
+        "degisiklikler": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hedef": {
+                "enum": [
+                  "profil",
+                  "tercihler"
+                ]
+              },
+              "alan": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "etiket": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "mevcut": {},
+              "yeni": {}
+            },
+            "required": [
+              "hedef",
+              "alan",
+              "etiket",
+              "mevcut",
+              "yeni"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "durum",
+        "degisiklikler"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

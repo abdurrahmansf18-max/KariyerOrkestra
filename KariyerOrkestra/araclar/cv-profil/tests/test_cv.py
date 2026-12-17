@@ -40,8 +40,33 @@ class Profil(unittest.TestCase):
         self.assertEqual(app.profil.guncel_profil(self.d)["profil_surumu"], 2)
 
     def test_metin(self):
-        data = dict(ad="cv.txt", veri=base64.b64encode(b"Python").decode())
-        self.assertEqual(app.islem("POST", "/metin", data)["metin"], "Python")
+        for ad, icerik, beklenen in [
+            ("cv.txt", b"Python", "Python"),
+            ("not.md", b"# Proje\nFastAPI", "FastAPI"),
+            ("veri.json", b'{"ad":"Ali"}', '"ad": "Ali"'),
+            ("liste.csv", b"beceri,seviye\nPython,Ileri\n", "Python | Ileri"),
+        ]:
+            data = dict(ad=ad, veri=base64.b64encode(icerik).decode())
+            self.assertIn(beklenen, app.islem("POST", "/metin", data)["metin"])
+        with self.assertRaises(ValueError):
+            app.islem("POST", "/metin", dict(ad="foto.exe", veri=base64.b64encode(b"x").decode()))
+
+    def test_istege_bagli_profil(self):
+        minimal = {
+            "kisisel": {"sehir": "İstanbul"},
+            "egitim": [{"id": "egt-min", "kurum": "İTÜ"}],
+            "deneyim": [],
+            "projeler": [],
+            "beceriler": [{"id": "bcr-min", "ad": "Python"}],
+            "diller": [{"id": "dil-min", "dil": "İngilizce"}],
+            "sertifikalar": [],
+        }
+        t = app.islem("POST", "/taslak", minimal)["taslak"]
+        onay = app.islem("POST", "/onayla", {"taslak_surumu": t["taslak_surumu"]})
+        self.assertEqual(onay["durum"], "onayli")
+        for sablon in ("sade", "moderncv"):
+            out = app.derle(self.d, dict(sablon=sablon, dil="tr", profil_surumu=onay["profil_surumu"], kayitlar=["egt-min", "bcr-min", "dil-min"]))
+            self.assertTrue(app.oku(self.d, out["pdf"]).startswith(b"%PDF"))
 
     def test_pdf(self):
         self.onay()

@@ -65,10 +65,13 @@ def islem(method, path, data):
         return github.github_depolari_listele(depo, data["kullanici"])
     if path == "/metin":
         ext = Path(data["ad"]).suffix.lower()
-        if ext not in (".pdf", ".docx", ".txt"):
+        if ext not in (".pdf", ".docx", ".txt", ".md", ".json", ".csv"):
+            raise ValueError()
+        raw = base64.b64decode(data["veri"], validate=True)
+        if len(raw) > 10 * 1024 * 1024:
             raise ValueError()
         with NamedTemporaryFile(suffix=ext) as f:
-            f.write(base64.b64decode(data["veri"], validate=True))
+            f.write(raw)
             f.flush()
             return profil.cv_metne_cevir(depo, f.name)
     with kilit(depo.kok / "profil.kilit"):

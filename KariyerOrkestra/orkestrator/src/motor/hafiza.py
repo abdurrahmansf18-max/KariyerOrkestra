@@ -29,7 +29,7 @@ def baslat():
         if not path.exists():
             veri = json_oku(ORNEK/path.name)
             if n == "tercihler":
-                veri.update(roller=[], sehirler=[], vatandaslik="belirtilmedi")
+                veri = {} if os.getenv("IZOLE_KABUL") != "1" else dict(veri, roller=[], sehirler=[], vatandaslik="belirtilmedi")
             elif n == "ayarlar" and os.getenv("IZOLE_KABUL") != "1":
                 veri = dict(varsayilan=None, roller={}, zamanlama=False)
             yaz(n, path, veri)
@@ -59,7 +59,7 @@ def tercih(veri):
     with kilit(ROOT/"tercihler.kilit"):
         yaz("tercihler", ROOT/"tercihler.json", veri)
         not_ekle("aday-tercihleri", json.dumps(veri, ensure_ascii=False))
-        not_ekle("elenen-firmalar", ", ".join(veri["firmalar"]) or "Liste boş")
+        not_ekle("elenen-firmalar", ", ".join(veri.get("firmalar") or []) or "Liste boş")
 
 
 def paket_ekle(paket):

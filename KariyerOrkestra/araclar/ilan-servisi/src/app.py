@@ -47,8 +47,11 @@ def filtrele(adaylar, t, haric=()):
                     gerekce="İlan metninden alıntı" if kanit else "Firmadan teyit gerekli")
         SEMA["uygunluk-notu"].validate(note)
         sonuc.append(dict(ilan=ilan, uygunluk=note))
+    sehirler = t.get("sehirler") or []
+    if not sehirler:
+        return sonuc
     return sorted(sonuc, key=lambda x: not any(sadelestir(c) in sadelestir(x["ilan"]["konum"])
-                                               for c in t.get("sehirler", ["Ankara"])))
+                                               for c in sehirler))
 
 
 def aktar(a, kaynak):

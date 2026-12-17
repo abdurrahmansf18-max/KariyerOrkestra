@@ -166,15 +166,6 @@
       }
     }
   },
-  "required": [
-    "vatandaslik",
-    "pozisyon",
-    "sehirler",
-    "roller",
-    "firmalar",
-    "sektorler",
-    "cv_dili",
-    "sablon"
-  ],
+  "required": [],
   "additionalProperties": false
 }

@@ -10,6 +10,9 @@ Onay kuralları:
 from __future__ import annotations
 
 import copy
+import csv
+import io
+import json
 import re
 import shutil
 from datetime import date
@@ -83,23 +86,21 @@ _ORTAK = {"kaynak", "dogrulandi"}
 EN_ALANLARI = {"egitim": {"bolum"}, "deneyim": {"unvan"}, "projeler": {"ad"}, "beceriler": {"ad"},
                "diller": {"dil", "seviye"}, "sertifikalar": {"ad"}}
 ALANLAR: dict[str, tuple[set[str], set[str]]] = {
-    "kisisel": ({"ad_soyad", "eposta"}, {"telefon", "sehir", "ulke", "baglantilar", "dogrulandi"}),
-    "egitim": ({"id", "kurum", "bolum", "derece"},
-               {"baslangic", "bitis", "bitis_beklenen", "not_ortalamasi", "sehir"} | _ORTAK),
-    "deneyim": ({"id", "kurum", "unvan", "tur"}, {"sehir", "baslangic", "bitis", "maddeler"} | _ORTAK),
-    "projeler": ({"id", "ad", "tur"},
-                 {"aciklama", "teknolojiler", "tamamlanma", "github", "maddeler", "baslangic", "bitis"} | _ORTAK),
-    "beceriler": ({"id", "ad", "kategori"}, {"kanit"} | _ORTAK),
-    "diller": ({"id", "dil", "seviye"}, {"belge"} | _ORTAK),
-    "sertifikalar": ({"id", "ad"}, {"kurum", "tarih", "url"} | _ORTAK),
+    "kisisel": (set(), {"ad_soyad", "eposta", "telefon", "sehir", "ulke", "baglantilar", "dogrulandi"}),
+    "egitim": ({"id"},
+               {"kurum", "bolum", "derece", "baslangic", "bitis", "bitis_beklenen", "not_ortalamasi", "sehir"} | _ORTAK),
+    "deneyim": ({"id"}, {"kurum", "unvan", "tur", "sehir", "baslangic", "bitis", "maddeler"} | _ORTAK),
+    "projeler": ({"id"},
+                 {"ad", "tur", "aciklama", "teknolojiler", "tamamlanma", "github", "maddeler", "baslangic", "bitis"} | _ORTAK),
+    "beceriler": ({"id"}, {"ad", "kategori", "kanit"} | _ORTAK),
+    "diller": ({"id"}, {"dil", "seviye", "belge"} | _ORTAK),
+    "sertifikalar": ({"id"}, {"ad", "kurum", "tarih", "url"} | _ORTAK),
 }
 for _bolum, _alanlar in EN_ALANLARI.items():
     ALANLAR[_bolum][1].update(f"{a}_en" for a in _alanlar)
 MADDE_ALANLARI = ({"id", "metin"}, {"beceri_idleri"})
-# C33: CV'lerde çoğu zaman yazmayan zorunlu alanlar. Taslakta boş kalabilir (ajan uydurmasın, taslak reddedilmesin);
-# kullanıcıya onaydan önce sorulur, profil_onayla boşsa reddeder.
-ONAYDA_ZORUNLU: dict[str, set[str]] = {"kisisel": {"eposta"}, "egitim": {"bolum", "derece"}, "deneyim": {"tur"},
-                                       "projeler": {"tur"}, "beceriler": {"kategori"}, "diller": {"seviye"}}
+# Tüm kullanıcı alanları isteğe bağlı; profil onayı hiçbir boş öznitelik yüzünden kilitlenmez.
+ONAYDA_ZORUNLU: dict[str, set[str]] = {}
 UST_ALANLAR = {"sema_surumu", "profil_surumu", "durum", "olusturulma", "guncellenme", "kisisel", *LISTE_BOLUMLERI,
                "eksik_alanlar", "kaynak_dosya", "taslak_surumu"}
 SECENEKLER = {
@@ -148,8 +149,8 @@ def alan_sorunlari(profil: dict[str, Any], taslak: bool = False) -> list[str]:
 
 
 def onaydan_once_sorulacak(profil: dict[str, Any]) -> list[str]:
-    """Taslakta boş bırakılmış, onay için gereken alanlar: ["projeler[0] (prj-x).tur", ...]."""
-    eksik = [f"kisisel.{a}" for a in sorted(ONAYDA_ZORUNLU["kisisel"]) if _bos((profil.get("kisisel") or {}).get(a))]
+    """Onaydan önce zorunlu olan alanlar (tüm öznitelikler isteğe bağlı olduğu için boş)."""
+    eksik = [f"kisisel.{a}" for a in sorted(ONAYDA_ZORUNLU.get("kisisel", ())) if _bos((profil.get("kisisel") or {}).get(a))]
     for bolum in LISTE_BOLUMLERI:
         for i, oge in enumerate(profil.get(bolum) or []):
             if isinstance(oge, dict):
@@ -571,9 +572,19 @@ def cv_metne_cevir(d: Depo, dosya_yolu: str) -> dict[str, Any]:
                         gorunen = sayfa.get_textbox(bag["from"]) if bag.get("from") else ""
                         baglantilar.append({"metin": gorunen, "adres": bag["uri"]})
     elif uzanti in (".txt", ".md"):
-        metin = yol.read_text(encoding="utf-8")
+        metin = yol.read_text(encoding="utf-8-sig", errors="replace")
+    elif uzanti == ".json":
+        ham_metin = yol.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            metin = json.dumps(json.loads(ham_metin), ensure_ascii=False, indent=2)
+        except ValueError:
+            metin = ham_metin
+    elif uzanti == ".csv":
+        ham_metin = yol.read_text(encoding="utf-8-sig", errors="replace")
+        satirlar_csv = list(csv.reader(io.StringIO(ham_metin)))
+        metin = "\n".join(" | ".join(h.strip() for h in s) for s in satirlar_csv if any(h.strip() for h in s))
     else:
-        raise KullaniciHatasi("Desteklenen biçimler: .docx, .pdf, .txt, .md")
+        raise KullaniciHatasi("Desteklenen biçimler: .pdf, .docx, .txt, .md, .json, .csv")
     metin = metin.strip()
     karakter = len(metin)
     tekil: dict[str, dict[str, str]] = {}

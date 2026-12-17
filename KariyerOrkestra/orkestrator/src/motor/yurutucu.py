@@ -81,7 +81,7 @@ class Motor:
             SEMA["uygunluk-notu"].validate(dict(n, gerekce=x["gerekce"]))
             return dict(n, gerekce=x["gerekce"])
         notu = await self.ajan("uygunluk-denetcisi", dict(ilan=a, uygunluk=n, tercihler=self.t), kanit)
-        if self.t["vatandaslik"]=="yabanci_ogrenci" and notu["kosul"]=="kisit":
+        if self.t.get("vatandaslik")=="yabanci_ogrenci" and notu["kosul"]=="kisit":
             karar(self.id, "uygunluk", "dur", "Kanıtlı kısıt nedeniyle ilan elendi", self.tur)
             return
         kayitlar = {k["id"]: k for bolum in ("egitim","deneyim","projeler","beceriler","diller","sertifikalar")
@@ -95,21 +95,21 @@ class Motor:
             return ids, x["giris"]
         ids, giris = await self.ajan("cv-basvuru-yazari", dict(ilan=a, kimlikler=list(kayitlar),
             kayitlar=kayitlar, dersler=(H/"basvuru-dersleri.md").read_text()[-2000:]), secim)
-        beceri = ", ".join(kayitlar[k]["ad"] for k in ids if k.startswith("bcr-"))
+        beceri = ", ".join(filter(None, (kayitlar[k].get("ad") for k in ids if k.startswith("bcr-"))))
         bas = "ilanınızla ilgileniyorum" if giris=="ilgi" else "ilanınıza başvuruyorum"
         metin = f'Merhaba, {a["baslik"]} {bas}.'
         if beceri:
             metin += f" İlgili becerilerim arasında {beceri} bulunuyor."
         metin += " Özgeçmişimi değerlendirmenize sunarım. Teşekkürler."
-        dil = self.t["cv_dili"]
+        dil = self.t.get("cv_dili") or "turkce"
         en = dil=="ingilizce" or (dil=="ilana_gore_otomatik" and " intern" in a["baslik"].lower())
         if en:
-            beceriler = ", ".join(kayitlar[k].get("ad_en") or kayitlar[k]["ad"] for k in ids if k.startswith("bcr-"))
+            beceriler = ", ".join(filter(None, (kayitlar[k].get("ad_en") or kayitlar[k].get("ad") for k in ids if k.startswith("bcr-"))))
             metin = f'Dear hiring team, I am applying for the {a["baslik"]} position.'
             if beceriler:
                 metin += f" My relevant skills include {beceriler}."
             metin += " Please find my CV attached. Thank you for your consideration."
-        req = dict(kayitlar=ids, profil_surumu=p["profil_surumu"], sablon=self.t["sablon"], dil="en" if en else "tr")
+        req = dict(kayitlar=ids, profil_surumu=p["profil_surumu"], sablon=self.t.get("sablon") or "sade", dil="en" if en else "tr")
         async def hazirla():
             doc = await http(CV+"/derle", req)
             paket_ekle(dict(id=f"{self.id}-{i}", ilan=a, uygunluk=notu, profil_surumu=p["profil_surumu"],

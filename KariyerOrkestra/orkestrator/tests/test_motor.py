@@ -1,11 +1,13 @@
 import asyncio
+import base64
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ortak import SEMA, json_oku
-from motor import kuyruk, olaylar, yurutucu
+from ortak import SEMA, json_oku, json_yaz
+from motor import hafiza, kuyruk, olaylar, sohbet, yurutucu
 from saglayicilar import taban, yoneticisi
 
 
@@ -83,3 +85,57 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
                 if id!="claude":
                     meta["windows"]=[dict(window="5 saatlik",group="A",remaining=21,reset=None)]
                     self.assertEqual(taban.durum(id)["kotalar"][0]["kalan_yuzde"],21)
+
+    async def test_sohbet_dosya_ve_cakisma(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        kok = Path(tmp.name)
+        (kok / "sohbetler").mkdir()
+        (kok / "hafiza").mkdir()
+        for f in ("aday-tercihleri.md", "elenen-firmalar.md", "ekip-talepleri.md", "hedefler.md"):
+            (kok / "hafiza" / f).write_text("# Baslik\n")
+        json_yaz(kok / "ayarlar.json", dict(varsayilan=dict(saglayici="sahte", model="test", efor=None), roller={}, zamanlama=False))
+        json_yaz(kok / "tercihler.json", {})
+        json_yaz(kok / "onay-listesi.json", [])
+
+        depo = {"profil": None, "taslak": None}
+        async def sahte_http(url, data=None, raw=False):
+            if url.endswith("/profil"):
+                return depo
+            if url.endswith("/metin"):
+                return {"metin": base64.b64decode(data["veri"]).decode()}
+            if url.endswith("/taslak"):
+                depo["taslak"] = data
+                return depo
+            raise AssertionError(url)
+
+        with patch.object(sohbet, "ROOT", kok), patch.object(sohbet, "ONAY", kok / "onay-listesi.json"), \
+             patch.object(hafiza, "ROOT", kok), patch.object(hafiza, "H", kok / "hafiza"), \
+             patch.object(sohbet, "http", side_effect=sahte_http), patch.dict(os.environ, {"IZOLE_KABUL": "1"}):
+            c = sohbet.olustur()
+            dosya = [{"ad": "cv.txt", "veri": base64.b64encode(b"Ali Yilmaz Python").decode()}]
+            r1 = await sohbet.konus(c["id"], "", dosya)
+            self.assertTrue(r1.get("taslak_guncellendi"))
+            self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İstanbul")
+            self.assertEqual(depo["taslak"]["beceriler"][0]["ad"], "Python")
+
+            # Kayıtlı şehir değişmek istenince önce onay ister, üzerine yazmaz
+            r2 = await sohbet.konus(c["id"], "Şehrimi İzmir yap")
+            self.assertEqual(r2["bekleyen_degisiklik"]["durum"], "bekliyor")
+            self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İstanbul")
+
+            # Vazgeçince eski bilgi korunur
+            await sohbet.onay_isle(c["id"], "vazgec")
+            self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İstanbul")
+
+            # Tekrar isteyip onaylayınca güncellenir
+            await sohbet.konus(c["id"], "Şehrimi İzmir yap")
+            r3 = await sohbet.konus(c["id"], "evet")
+            self.assertTrue(r3.get("taslak_guncellendi"))
+            self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İzmir")
+
+            # 5 dosyadan fazlası ve yasak uzantı reddedilir
+            with self.assertRaises(ValueError):
+                await sohbet.konus(c["id"], "", dosya * 6)
+            with self.assertRaises(ValueError):
+                await sohbet.konus(c["id"], "", [{"ad": "x.exe", "veri": base64.b64encode(b"x").decode()}])

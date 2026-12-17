@@ -216,18 +216,18 @@ def _oge(tur: str, kayit: dict, dil: str, beceri_adlari: dict[str, str]) -> dict
             alt = ", ".join(x for x in (bolum, derece) if x)
         if kayit.get("not_ortalamasi"):
             alt += (" — Not ortalaması: " if dil == "tr" else " — GPA: ") + str(kayit["not_ortalamasi"])
-        return {"baslik": kayit.get("kurum"), "alt_baslik": alt, "tarih": _aralik(kayit, dil), "yer": kayit.get("sehir"),
+        return {"baslik": kayit.get("kurum") or "", "alt_baslik": alt, "tarih": _aralik(kayit, dil), "yer": kayit.get("sehir") or "",
                 "url": ""}
     if tur == "deneyim":
-        return {"baslik": kayit.get("kurum"), "alt_baslik": yerel(kayit, "unvan", dil), "tarih": _aralik(kayit, dil),
-                "yer": kayit.get("sehir"), "url": ""}
+        return {"baslik": kayit.get("kurum") or "", "alt_baslik": yerel(kayit, "unvan", dil), "tarih": _aralik(kayit, dil),
+                "yer": kayit.get("sehir") or "", "url": ""}
     if tur == "projeler":
-        teknolojiler = ", ".join(beceri_adlari.get(b, b) for b in kayit.get("teknolojiler") or [])
+        teknolojiler = ", ".join(filter(None, (beceri_adlari.get(b, "") for b in kayit.get("teknolojiler") or [])))
         tarih = _aralik(kayit, dil) if kayit.get("baslangic") or kayit.get("bitis") else ""
         return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": teknolojiler, "tarih": tarih, "yer": "",
                 "url": kayit.get("github") or ""}
     if tur == "sertifikalar":
-        return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": kayit.get("kurum"), "tarih": _tarih(kayit.get("tarih"), dil),
+        return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": kayit.get("kurum") or "", "tarih": _tarih(kayit.get("tarih"), dil),
                 "yer": "", "url": kayit.get("url") or ""}
     raise KullaniciHatasi(f"Bilinmeyen bölüm türü: {tur}")
 
@@ -285,7 +285,7 @@ def baglam(profil: dict, icerik: dict, fotograf: Path | None = None) -> dict[str
     adıyla basar; kisi.fotograf_oran = genişlik / yükseklik (kırpılmış çerçevede bozmadan doldurmak için)."""
     dil = icerik.get("dil") if icerik.get("dil") in ("tr", "en") else "tr"
     kayitlar = {o["id"]: o for b in profil_mod.LISTE_BOLUMLERI for o in profil.get(b) or []}
-    beceri_adlari = {b["id"]: yerel(b, "ad", dil, True) or b["id"] for b in profil.get("beceriler") or []}
+    beceri_adlari = {b["id"]: yerel(b, "ad", dil, True) for b in profil.get("beceriler") or []}
     bolumler = []
     for bolum in icerik.get("bolumler") or []:
         tur = bolum.get("tur")
@@ -296,16 +296,21 @@ def baglam(profil: dict, icerik: dict, fotograf: Path | None = None) -> dict[str
             gruplar: dict[str, list[str]] = {}
             for o in ogeler_girdi:
                 b = kayitlar[o["profil_id"]]
-                gruplar.setdefault(b.get("kategori") or "diger", []).append(beceri_adlari[b["id"]])
-            ogeler = [{"baslik": KATEGORILER[dil].get(k, k), "alt_baslik": ", ".join(v), "url": "", "maddeler": []}
-                      for k, v in gruplar.items()]
-            bolumler.append({"tur": tur, "baslik": BASLIKLAR[dil][tur], "duz": True, "ogeler": ogeler})
+                ad = beceri_adlari.get(b["id"]) or ""
+                if ad:
+                    gruplar.setdefault(b.get("kategori") or "diger", []).append(ad)
+            if gruplar:
+                ogeler = [{"baslik": KATEGORILER[dil].get(k, k), "alt_baslik": ", ".join(v), "url": "", "maddeler": []}
+                          for k, v in gruplar.items()]
+                bolumler.append({"tur": tur, "baslik": BASLIKLAR[dil][tur], "duz": True, "ogeler": ogeler})
             continue
         if tur == "diller":
             ogeler = [{"baslik": yerel(kayitlar[o["profil_id"]], "dil", dil, True),
                        "alt_baslik": yerel(kayitlar[o["profil_id"]], "seviye", dil, True), "url": "", "maddeler": []}
-                      for o in ogeler_girdi]
-            bolumler.append({"tur": tur, "baslik": BASLIKLAR[dil][tur], "duz": True, "ogeler": ogeler})
+                      for o in ogeler_girdi
+                      if yerel(kayitlar[o["profil_id"]], "dil", dil, True) or yerel(kayitlar[o["profil_id"]], "seviye", dil, True)]
+            if ogeler:
+                bolumler.append({"tur": tur, "baslik": BASLIKLAR[dil][tur], "duz": True, "ogeler": ogeler})
             continue
         ogeler = []
         for o in ogeler_girdi:

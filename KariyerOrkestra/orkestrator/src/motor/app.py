@@ -165,6 +165,11 @@ def yeni():
     return sohbet.olustur()
 
 
+@app.get("/sohbetler/durum")
+async def sohbet_durumu():
+    return await sohbet.durum()
+
+
 @app.get("/sohbetler/{id}")
 def oku(id:str):
     return sohbet.oku(id)
@@ -172,7 +177,12 @@ def oku(id:str):
 
 @app.post("/sohbetler/{id}/mesajlar")
 async def mesaj(id:str,data:dict):
-    return await sohbet.konus(id,data["metin"])
+    return await sohbet.konus(id, data.get("metin", ""), data.get("dosyalar"))
+
+
+@app.post("/sohbetler/{id}/onay")
+async def sohbet_onay(id:str,data:dict):
+    return await sohbet.onay_isle(id, data.get("karar"))
 
 
 @app.post("/n8n/{tur}/{bilet}")

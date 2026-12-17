@@ -16,6 +16,7 @@ Bu dosya projede her zaman dikkate alınması gereken kalıcı kuralları, sın�
 - **İnsan onayı kapısı (Onay Kutusu):** Ajanların ürettiği ilan seçimi, CV PDF'i ve başvuru metni doğrudan gönderilmez; **Onay Kutusu**nda kullanıcı onayından geçer.
 - **Güvenli CSV, şifreli panel ve dış erişim sınırı:** Üniversite/asistan CSV çıktısında formül enjeksiyon koruması korunur; yönetim paneli `ADMIN_PASSWORD` + `AUTH_SECRET` (.env) ile şifre korumalıdır; Cloudflare Tunnel konteyneri yalnızca şifre korumalı `panel:3000` servisine bağlanır, `n8n` ve iç servisler dışarıya asla açılmaz.
 - **Test sağlayıcısı kuralı:** Normal kullanımda `Test` (`sahte`) sağlayıcısı arayüzde veya API'de etkinleştirilmez; yalnızca gerçek abonelik sağlayıcıları (`codex`, `agy`, `claude`) kullanılır.
+- **Şef profil yönetimi ve dosya sınırı:** Şef sohbetten en fazla 5 dosya (`PDF, DOCX, TXT, MD, JSON, CSV`, dosya başı 10 MB, toplam 25 MB) alabilir; boş profil/tercih alanlarını yalnızca **taslak** olarak kaydeder (otomatik onaylamaz) ve önceden kayıtlı bir alanı kullanıcı açıkça **Onayla** demeden asla değiştirmez.
 
 ## Yapılmaması gerekenler
 

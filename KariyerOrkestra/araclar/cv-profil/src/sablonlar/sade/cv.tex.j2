@@ -18,11 +18,13 @@
 \setlist[itemize]{leftmargin=1.2em,itemsep=0.15ex,topsep=0.3ex,parsep=0pt}
 \newcommand{\oge}[4]{\textbf{#1}\hfill #3\par\textit{#2}\hfill\textit{#4}\par}
 \begin{document}
+\BLOCK{ if kisi.ad_soyad or kisi.iletisim }
 \begin{center}
-  {\LARGE\bfseries \VAR{kisi.ad_soyad|latex}}\par\vspace{0.6ex}
-  %% Ayırıcı yalnızca satır kırılmazsa basılır (C23: satır sonunda sarkan "|"); öğeler bölünmez.
+\BLOCK{ if kisi.ad_soyad }  {\LARGE\bfseries \VAR{kisi.ad_soyad|latex}}\par\vspace{0.6ex}
+\BLOCK{ endif }\BLOCK{ if kisi.iletisim }  %% Ayırıcı yalnızca satır kırılmazsa basılır (C23: satır sonunda sarkan "|"); öğeler bölünmez.
   \small \BLOCK{ for x in kisi.iletisim }\mbox{\VAR{x|latex}}\BLOCK{ if not loop.last }\discretionary{}{}{\hbox{\kern0.5em\textbar\kern0.5em}}\BLOCK{ endif }\BLOCK{ endfor }
-\end{center}
+\BLOCK{ endif }\end{center}
+\BLOCK{ endif }
 \BLOCK{ if ozet }
 \section{\VAR{basliklar.ozet|latex}}
 \VAR{ozet|latex}

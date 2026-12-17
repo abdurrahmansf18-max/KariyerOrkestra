@@ -4,8 +4,8 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Aktif hedefler
 
-1. **Gerçek abonelik oturumu ve canlı kullanıcı testi:** Yeni V2 panelde (`http://127.0.0.1:3000/ayarlar`) kullanıcının gerçek **Codex** veya **Claude Code** aboneliğini bağlayarak (isteğe bağlı `AGY_BINARY` ile `compose.agy.yml`) gerçek CV/ilan akışıyla uçtan uca duman testi yapmak.
-2. **Kullanıcı incelemesi ve `main` birleştirmesi:** Kullanıcı yeni V2 panelini ve `n8n` akışlarını gözle onayladıktan sonra `feat/kariyer-ajansi-v2` (`bc89c08`) dalını `main` dalına birleştirmek ve istenirse V1 konteynerinden geçişi tamamlamak.
+1. **Gerçek abonelik oturumu ve canlı kullanıcı testi:** Yeni V2 panelde (`http://127.0.0.1:3010/ayarlar`) kullanıcının gerçek **Codex**, **Google Antigravity (`agy`)** veya **Claude Code** aboneliğini bağlayarak Şefle dosya yükleme/profil doldurma ve gerçek ilan/CV akışıyla uçtan uca duman testi yapmak.
+2. **Kullanıcı incelemesi ve `main` birleştirmesi:** Kullanıcı yeni V2 panelini ve `n8n` akışlarını gözle onayladıktan sonra `feat/kariyer-ajansi-v2` dalını `main` dalına birleştirmek ve istenirse bulut V1 konteynerinden geçişi tamamlamak.
 
 ## Öncelik sırası
 
@@ -29,6 +29,7 @@ Bu dosya projenin aktif hedeflerini, önceliklerini ve başarı ölçütlerini i
 
 ## Tamamlanan veya geçerliliğini yitiren hedefler
 
+- **[Tamamlandı — 2026-12-17]** Açılır-kapanır yan panel, tüm alanları isteğe bağlı ve `?` açıklamalı `Profilim` / `Arama tercihleri`, Şef’e çoklu dosya yükleme + taslak doldurma + çakışma onayı, rol bazlı model/efor önerileri ve koyu-ışıklandırmalı premium panel teması (21 birim testi + 13 şema + canlı panel duman testi OK).
 - **[Tamamlandı — 2026-12-17]** 4 katmanlı Kariyer Ajansı V2 sisteminin Faz 0–6 geliştirme, tam yığın Docker Compose kurulumu (`bc89c08`, `origin/feat/kariyer-ajansi-v2`), 13 JSON şeması, 17 servis birim testi, `n8n` akışları ve Chromium panel kabul testlerinin geçmesi.
 - **[Tamamlandı — 2026-12-16]** İlk V1 web uygulamasının (`staj_web.py`, Docker/minimal TeX Live, Dreamwork + Lever arama, 148 test) bulutta çalışır hâle getirilmesi, `origin/work` (`364427f`) dalına pushlanması ve yerel hafıza güncellemeleriyle birlikte `origin/main` (`cbf3fc3`) dalında birleştirilmesi.
 - **[Yerini yeni mimariye bıraktı — 2026-12-16]** İlk V1'deki yarı manuel Markdown görev indir-yapıştır akışı, yerel bilgisayar köprü scripti zorunluluğu ve dar Lever otomatik gönderim hedefi; 4 katmanlı, tam Docker içi **Kariyer Ajansı** hedefine evrildi.
