@@ -4,7 +4,8 @@ import Link from "next/link"
 import {usePathname} from "next/navigation"
 import {
  Orbit,LayoutDashboard,Radio,History,Inbox,MessagesSquare,BriefcaseBusiness,
- ChartColumn,UserRound,SlidersHorizontal,ShieldCheck,LogOut,PanelLeftClose,PanelLeftOpen,Menu as MenuIcon,X
+ ChartColumn,UserRound,SlidersHorizontal,ShieldCheck,LogOut,PanelLeftClose,PanelLeftOpen,
+ Menu as MenuIcon,X,Sun,Moon
 } from "lucide-react"
 
 const links=[
@@ -17,12 +18,16 @@ export default function Menu(){
  const p=usePathname()
  const [collapsed,setCollapsed]=useState(false)
  const [mobileOpen,setMobileOpen]=useState(false)
+ const [theme,setTheme]=useState<"dark"|"light">("dark")
 
  useEffect(()=>{
   try{
    const saved=localStorage.getItem("ko_nav_collapsed")==="1"
    setCollapsed(saved)
    document.body.classList.toggle("nav-collapsed",saved)
+   const t=localStorage.getItem("ko_theme")==="light"?"light":"dark"
+   setTheme(t)
+   document.documentElement.dataset.theme=t
   }catch{}
  },[])
 
@@ -35,6 +40,13 @@ export default function Menu(){
   setCollapsed(next)
   document.body.classList.toggle("nav-collapsed",next)
   try{localStorage.setItem("ko_nav_collapsed",next?"1":"0")}catch{}
+ }
+
+ function toggleTheme(){
+  const next=theme==="dark"?"light":"dark"
+  setTheme(next)
+  document.documentElement.dataset.theme=next
+  try{localStorage.setItem("ko_theme",next)}catch{}
  }
 
  async function cikis(){await fetch("/api/oturum",{method:"DELETE"});location.href="/giris"}
@@ -61,6 +73,10 @@ export default function Menu(){
   </nav>
   <div className="aside-foot">
    <footer title="Kullanıcı onayı gerekli"><ShieldCheck size={18}/><span className="nav-label">Kullanıcı onayı gerekli</span></footer>
+   <button type="button" className="theme-btn" onClick={toggleTheme} title={theme==="dark"?"Aydınlık moda geç":"Koyu moda geç"} aria-label={theme==="dark"?"Aydınlık moda geç":"Koyu moda geç"}>
+    {theme==="dark"?<Sun size={16}/>:<Moon size={16}/>}
+    <span className="nav-label">{theme==="dark"?"Aydınlık mod":"Koyu mod"}</span>
+   </button>
    <button type="button" className="logout-btn" onClick={cikis} title="Çıkış yap"><LogOut size={16}/><span className="nav-label">Çıkış yap</span></button>
   </div>
  </aside>
