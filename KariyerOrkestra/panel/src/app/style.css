@@ -441,6 +441,13 @@ body:has(.login-wrap) main{
   background:var(--surface-solid);
   border:1px solid var(--brand-border);
 }
+.chat-action-card{
+  margin-top:12px;padding:12px 14px;border-radius:11px;
+  background:var(--surface-solid);
+  border:1px solid var(--brand-border);
+}
+.chat-action-card strong{color:var(--text-strong)}
+.chat-action-card svg{color:var(--brand)}
 .conflict-box strong{color:var(--text-strong)}
 .conflict-list{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text);display:grid;gap:5px}
 .old-val{color:var(--danger-text);text-decoration:line-through}

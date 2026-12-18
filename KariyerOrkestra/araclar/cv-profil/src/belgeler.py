@@ -224,8 +224,10 @@ def _oge(tur: str, kayit: dict, dil: str, beceri_adlari: dict[str, str]) -> dict
     if tur == "projeler":
         teknolojiler = ", ".join(filter(None, (beceri_adlari.get(b, "") for b in kayit.get("teknolojiler") or [])))
         tarih = _aralik(kayit, dil) if kayit.get("baslangic") or kayit.get("bitis") else ""
-        return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": teknolojiler, "tarih": tarih, "yer": "",
-                "url": kayit.get("github") or ""}
+        gh_url = kayit.get("github") or ""
+        gh_kisa = re.sub(r"^https?://(www\.)?", "", gh_url).rstrip("/")
+        return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": teknolojiler, "tarih": tarih, "yer": gh_kisa,
+                "url": gh_url}
     if tur == "sertifikalar":
         return {"baslik": yerel(kayit, "ad", dil), "alt_baslik": kayit.get("kurum") or "", "tarih": _tarih(kayit.get("tarih"), dil),
                 "yer": "", "url": kayit.get("url") or ""}

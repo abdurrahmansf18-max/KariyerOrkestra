@@ -26,6 +26,18 @@ def yanit(rol, veri):
         return {"ozet": f'{veri["basvuru"]} başvuru, {veri["donus"]} dönüş.', "oneriler":[]}
     soru = veri.get("soru", "").replace("İ", "i").replace("I", "ı").lower()
     dosyalar = veri.get("dosyalar") or []
+    gh = veri.get("github_depolari")
+    if gh and gh.get("depolar"):
+        ilk = gh["depolar"][0]
+        return dict(
+            yanit="GitHub depolarını inceleyip projelerini taslağa ekledim.",
+            tur="profil",
+            profil={
+                "projeler": [{"ad": ilk["name"], "github": ilk["html_url"], "aciklama": ilk.get("description") or "Açık depo", "tur": "kisisel"}],
+                "beceriler": [{"ad": "C", "kategori": "programlama_dili"}, {"ad": "C++", "kategori": "programlama_dili"}, {"ad": "C#", "kategori": "programlama_dili"}],
+            },
+            eylemler=["genel_cv", "ilan_kesfi"],
+        )
     if dosyalar:
         return dict(
             yanit="Dosyadan profil bilgilerini çıkardım.",
@@ -41,6 +53,8 @@ def yanit(rol, veri):
         return dict(yanit="Şehir değişikliğini hazırladım.", tur="profil", profil={"kisisel": {"sehir": "İzmir"}})
     if "ankara" in soru:
         return dict(yanit="Ankara önceliği.", tur="tercih", tercihler={"sehirler":["Ankara"]})
+    if "cv hazırla" in soru or "cv hazirla" in soru:
+        return dict(yanit="CV PDF’ini hazırlıyorum.", tur="bilgi", eylemler=["genel_cv"])
     if "ilan ara" in soru:
-        return dict(yanit="İlan keşfi.", tur="calistir", akis="kesif-ve-hazirlama")
+        return dict(yanit="İlan keşfi.", tur="calistir", akis="kesif-ve-hazirlama", eylemler=["ilan_kesfi"])
     return dict(yanit=f'Bekleyen paket sayısı {veri.get("bekleyen", 0)}.', tur="bilgi")

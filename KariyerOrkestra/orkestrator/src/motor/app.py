@@ -129,6 +129,19 @@ async def genel_cv(sablon:str="", dil:str=""):
                     headers={"Content-Disposition": f'inline; filename="genel-cv-{d}.pdf"'})
 
 
+@app.get("/profil/cv/{imza}")
+async def profil_cv_dosya(imza:str):
+    import re
+    from ortak import sha256_bayt
+    if not re.fullmatch(r"[0-9a-f]{64}", imza):
+        raise ValueError()
+    raw = await http(CV+"/pdf/"+imza+".pdf", raw=True)
+    if sha256_bayt(raw) != imza:
+        raise ValueError()
+    return Response(raw, media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="cv.pdf"'})
+
+
 @app.post("/profil/{op}")
 async def guncelle(op:str,data:dict):
     if op not in ("taslak","onayla"):
@@ -197,6 +210,11 @@ async def mesaj(id:str,data:dict):
 @app.post("/sohbetler/{id}/onay")
 async def sohbet_onay(id:str,data:dict):
     return await sohbet.onay_isle(id, data.get("karar"))
+
+
+@app.post("/sohbetler/{id}/devam")
+async def sohbet_devam(id:str,data:dict):
+    return await sohbet.onay_ve_devam(id, data.get("taslak_surumu"), data.get("hedef", "cv_ve_ilan"))
 
 
 @app.post("/n8n/{tur}/{bilet}")

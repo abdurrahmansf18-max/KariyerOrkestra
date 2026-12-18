@@ -54,6 +54,53 @@
     "taslak_guncellendi": {
       "type": "boolean"
     },
+    "taslak_surumu": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cv_pdf": {
+      "type": "object",
+      "properties": {
+        "dosya": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}\\.pdf$"
+        },
+        "sayfa_sayisi": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dil": {
+          "enum": [
+            "tr",
+            "en"
+          ]
+        }
+      },
+      "required": [
+        "dosya",
+        "sayfa_sayisi",
+        "dil"
+      ],
+      "additionalProperties": false
+    },
+    "calistirma": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "tur": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "tur"
+      ],
+      "additionalProperties": false
+    },
     "bekleyen_degisiklik": {
       "type": "object",
       "properties": {

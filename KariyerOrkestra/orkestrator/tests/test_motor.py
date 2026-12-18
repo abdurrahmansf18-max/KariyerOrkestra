@@ -99,14 +99,23 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
         json_yaz(kok / "onay-listesi.json", [])
 
         depo = {"profil": None, "taslak": None}
+        sha = "b" * 64
         async def sahte_http(url, data=None, raw=False):
             if url.endswith("/profil"):
                 return depo
             if url.endswith("/metin"):
                 return {"metin": base64.b64decode(data["veri"]).decode()}
+            if url.endswith("/github"):
+                return {"kullanici": data["kullanici"], "depolar": [{"name": "demo-app", "html_url": "https://github.com/u/demo-app", "description": "FastAPI demo", "fork": False, "archived": False}]}
             if url.endswith("/taslak"):
-                depo["taslak"] = data
+                depo["taslak"] = dict(data, taslak_surumu=123)
                 return depo
+            if url.endswith("/onayla"):
+                depo["profil"] = dict(depo["taslak"], durum="onayli", profil_surumu=1)
+                depo["taslak"] = None
+                return {"profil_surumu": 1, "durum": "onayli"}
+            if url.endswith("/genel-cv"):
+                return {"pdf": sha + ".pdf", "sha256": sha, "sayfa_sayisi": 1}
             raise AssertionError(url)
 
         with patch.object(sohbet, "ROOT", kok), patch.object(sohbet, "ONAY", kok / "onay-listesi.json"), \
@@ -118,6 +127,14 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(r1.get("taslak_guncellendi"))
             self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İstanbul")
             self.assertEqual(depo["taslak"]["beceriler"][0]["ad"], "Python")
+
+            # GitHub linki verilince otomatik depoları çeker ve C / C++ / C# çakışmaz!
+            r_gh = await sohbet.konus(c["id"], "https://github.com/testuser projelerime bak")
+            self.assertEqual(depo["taslak"]["projeler"][0]["ad"], "demo-app")
+            beceri_adlari = {b["ad"] for b in depo["taslak"]["beceriler"]}
+            self.assertTrue({"C", "C++", "C#"} <= beceri_adlari)
+            self.assertIsNone(r_gh.get("bekleyen_degisiklik"))
+            self.assertEqual(r_gh.get("taslak_surumu"), 123)
 
             # Kayıtlı şehir değişmek istenince önce onay ister, üzerine yazmaz
             r2 = await sohbet.konus(c["id"], "Şehrimi İzmir yap")
@@ -144,14 +161,16 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
             with patch.object(sohbet, "basla") as mock_basla:
                 r_bekle = await sohbet.konus(c["id"], "Bana ilan ara")
                 mock_basla.assert_not_called()
-                self.assertIn("onaylaman gerekiyor", r_bekle["metin"])
                 self.assertTrue(r_bekle.get("taslak_guncellendi"))
-                # Profil onaylı olunca çalıştırmayı başlatır
-                depo["profil"] = {"durum": "onayli", "kisisel": {"ad_soyad": "Ali"}}
-                mock_basla.return_value = {"id": "2026-12-17-9"}
-                r_ok = await sohbet.konus(c["id"], "Bana ilan ara")
+                # Sohbetten tek tıkla taslağı onaylayıp CV PDF + ilan keşfini başlatır
+                mock_basla.return_value = {"id": "2026-12-18-1"}
+                r_devam = await sohbet.onay_ve_devam(c["id"], 123, "cv_ve_ilan")
+                self.assertEqual(r_devam["cv_pdf"]["dosya"], sha + ".pdf")
+                self.assertEqual(r_devam["calistirma"]["id"], "2026-12-18-1")
                 mock_basla.assert_called_once()
-                self.assertIn("2026-12-17-9", r_ok["metin"])
+                # Profil onaylıyken 'CV hazırla' doğrudan gerçek PDF döndürür
+                r_cv = await sohbet.konus(c["id"], "Bana CV hazırla")
+                self.assertEqual(r_cv["cv_pdf"]["dosya"], sha + ".pdf")
 
     async def test_sayfa_tasma_revize_ve_hafiza(self):
         tmp = tempfile.TemporaryDirectory()

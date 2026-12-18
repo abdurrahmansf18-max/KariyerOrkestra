@@ -66,6 +66,8 @@ def derle(d, veri):
                 else:
                     maddeler = [dict(metin=m["metin"], kaynaklar=[m["id"]])
                                 for m in kayit.get("maddeler", [])]
+                    if not maddeler and tur == "projeler" and str(kayit.get("aciklama") or "").strip():
+                        maddeler = [dict(metin=str(kayit["aciklama"]).strip(), kaynaklar=[kid])]
                 ogeler.append(dict(profil_id=kid, maddeler=maddeler))
         if ogeler:
             icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
@@ -83,12 +85,17 @@ def genel_cv(d, veri):
     if dil not in ("tr", "en"):
         dil = "tr"
     icerik = {"dil": dil, "bolumler": []}
+    ozet = veri.get("ozet")
+    if isinstance(ozet, dict) and str(ozet.get("metin") or "").strip():
+        icerik["ozet"] = {"metin": str(ozet["metin"]).strip(), "kaynaklar": list(ozet.get("kaynaklar") or [])}
     for tur in profil.LISTE_BOLUMLERI:
         ogeler = []
         for kayit in p[tur]:
             if kayit.get("dogrulandi") is True:
                 maddeler = [dict(metin=m["metin"], kaynaklar=[m["id"]])
                             for m in kayit.get("maddeler", [])]
+                if not maddeler and tur == "projeler" and str(kayit.get("aciklama") or "").strip():
+                    maddeler = [dict(metin=str(kayit["aciklama"]).strip(), kaynaklar=[kayit["id"]])]
                 ogeler.append(dict(profil_id=kayit["id"], maddeler=maddeler))
         if ogeler:
             icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))

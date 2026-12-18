@@ -20,6 +20,9 @@ MAKS_TOPLAM_BAYT = 25 * 1024 * 1024
 MAKS_DOSYA_KARAKTER = 20000
 MAKS_TOPLAM_KARAKTER = 50000
 
+GITHUB_URL_RE = re.compile(r"(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?:[/?#\s,.;)]|$)", re.I)
+GITHUB_IPUCU_RE = re.compile(r"(github|repo|depo|proje|çalışma|calisma|cv|hazırla|hazirla|staj|ilan)", re.I)
+
 LISTE_BOLUMLERI = ("egitim", "deneyim", "projeler", "beceriler", "diller", "sertifikalar")
 ONEKLER = {"egitim": "egt", "deneyim": "dny", "projeler": "prj", "beceriler": "bcr", "diller": "dil", "sertifikalar": "srt"}
 BOLUM_AD = {
@@ -90,7 +93,29 @@ def _url_temizle(val):
 
 
 def _norm(s):
-    return sadelestir(str(s or ""))
+    """C, C++, C#, F#, .NET gibi özel karakterli beceri adlarını çakıştırmadan normalize eder."""
+    x = str(s or "").strip()
+    x = re.sub(r"(?i)(^|[^a-z0-9])c\+\+(?=$|[^a-z0-9])", r"\1cpp", x)
+    x = re.sub(r"(?i)(^|[^a-z0-9])c#(?=$|[^a-z0-9])", r"\1csharp", x)
+    x = re.sub(r"(?i)(^|[^a-z0-9])f#(?=$|[^a-z0-9])", r"\1fsharp", x)
+    x = re.sub(r"(?i)(^|[^a-z0-9])\.net(?=$|[^a-z0-9])", r"\1dotnet", x)
+    x = x.replace("+", "-plus-").replace("#", "-sharp-")
+    return sadelestir(x)
+
+
+def _github_kullanici_bul(metinler, profil):
+    for m in metinler:
+        if not m:
+            continue
+        es = GITHUB_URL_RE.search(str(m))
+        if es:
+            return es.group(1)
+    bag = ((profil or {}).get("kisisel") or {}).get("baglantilar") or {}
+    if bag.get("github"):
+        es = GITHUB_URL_RE.search(str(bag["github"]))
+        if es:
+            return es.group(1)
+    return None
 
 
 def _etiket(kayit):
@@ -117,7 +142,7 @@ def _deger_yaz(v):
 
 def _yeni_kimlik(bolum, mevcut_idleri, ad_ipucu=""):
     onek = ONEKLER[bolum]
-    kok = sadelestir(ad_ipucu)[:24].strip("-") if ad_ipucu else ""
+    kok = _norm(ad_ipucu)[:24].strip("-") if ad_ipucu else ""
     if kok:
         aday = f"{onek}-{kok}"
         if aday not in mevcut_idleri and re.fullmatch(rf"^{onek}-[a-z0-9][a-z0-9-]*$", aday):
@@ -161,7 +186,6 @@ def _profil_yamasi_temizle(gelen):
                     temiz_bag[ba] = u
             if temiz_bag:
                 k["baglantilar"] = temiz_bag
-        # Şef bazen github/linkedin/web alanlarını doğrudan kisisel altına koyabilir
         for ba in BAGLANTI_ALAN:
             if ba in gelen["kisisel"] and ba not in k.get("baglantilar", {}):
                 u = _url_temizle(gelen["kisisel"].get(ba))
@@ -243,7 +267,6 @@ def _tercih_yamasi_temizle(gelen):
         elif k in ("jobspy", "remotive", "apify"):
             if not isinstance(v, bool):
                 continue
-        # Tek alanı şema ile doğrula; geçersizse düşür
         if not list(SEMA["tercihler"].iter_errors({k: v})):
             temiz[k] = v
     return temiz
@@ -260,7 +283,13 @@ def _kayit_eslesir(bolum, eski, yeni):
         ek, yk = _norm(eski.get("kurum")), _norm(yeni.get("kurum"))
         eu, yu = _norm(eski.get("unvan")), _norm(yeni.get("unvan"))
         return bool(ek and yk and ek == yk and (not eu or not yu or eu == yu))
-    if bolum in ("projeler", "beceriler", "sertifikalar"):
+    if bolum == "projeler":
+        eg, yg = str(eski.get("github") or "").rstrip("/").lower(), str(yeni.get("github") or "").rstrip("/").lower()
+        if eg and yg and eg == yg:
+            return True
+        ea, ya = _norm(eski.get("ad")), _norm(yeni.get("ad"))
+        return bool(ea and ya and ea == ya)
+    if bolum in ("beceriler", "sertifikalar"):
         ea, ya = _norm(eski.get("ad")), _norm(yeni.get("ad"))
         return bool(ea and ya and ea == ya)
     if bolum == "diller":
@@ -321,7 +350,7 @@ def _profil_birlestir(mevcut, yama, zorla=False):
                     if k == "id":
                         continue
                     kayit[k] = _maddeleri_normla(v, kid) if k == "maddeler" else v
-                kayit["kaynak"] = "kullanici"
+                kayit["kaynak"] = "github" if bolum == "projeler" and kayit.get("github") else "kullanici"
                 hedef[bolum].append(kayit)
                 oto.append(f"{BOLUM_AD[bolum]}: {_etiket(kayit)}")
             else:
@@ -411,6 +440,54 @@ def _mesaj_durum_guncelle(id, onay_id, yeni_durum):
         metin_yaz(path, "\n".join(satirlar) + "\n")
 
 
+async def _github_cek(kullanici):
+    if not kullanici:
+        return None
+    try:
+        res = await http(CV + "/github", {"kullanici": kullanici})
+        depolar = [d for d in (res.get("depolar") or []) if not d.get("fork") and not d.get("archived")]
+        return {"kullanici": res.get("kullanici") or kullanici, "depolar": depolar[:25]}
+    except Exception:
+        return None
+
+
+def _onayli_kimlikler(p):
+    kimlikler = set()
+    for b in LISTE_BOLUMLERI:
+        for o in (p or {}).get(b) or []:
+            if o.get("dogrulandi") is True and o.get("id"):
+                kimlikler.add(o["id"])
+                for m in o.get("maddeler") or []:
+                    if isinstance(m, dict) and m.get("id"):
+                        kimlikler.add(m["id"])
+    return kimlikler
+
+
+async def _genel_cv_uret(onayli_profil, t, ham_ozet=None):
+    sablon = t.get("sablon") if t.get("sablon") in ("sade", "moderncv") else "sade"
+    dil = "en" if t.get("cv_dili") == "ingilizce" else "tr"
+    req = {"sablon": sablon, "dil": dil}
+    if isinstance(ham_ozet, dict) and str(ham_ozet.get("metin") or "").strip():
+        gecerli = _onayli_kimlikler(onayli_profil)
+        kaynaklar = [k for k in (ham_ozet.get("kaynaklar") or []) if k in gecerli]
+        if kaynaklar:
+            req["ozet"] = {"metin": str(ham_ozet["metin"]).strip(), "kaynaklar": list(dict.fromkeys(kaynaklar))}
+    doc = await http(CV + "/genel-cv", req)
+    return {"dosya": doc["pdf"], "sayfa_sayisi": doc.get("sayfa_sayisi", 1), "dil": dil}
+
+
+def _varsayilan_kaynaklari_ac(t):
+    """Kullanıcı açıkça kapatmadıysa LinkedIn/Indeed (JobSpy) açık aramasını etkinleştirir."""
+    if "jobspy" not in t and not t.get("panolar") and not t.get("apify"):
+        yeni_t = dict(t, jobspy=True)
+        if "uzaktan" in (yeni_t.get("calisma") or []) and "remotive" not in yeni_t:
+            yeni_t["remotive"] = True
+        SEMA["tercihler"].validate(yeni_t)
+        tercih(yeni_t)
+        return yeni_t
+    return t
+
+
 def olustur():
     id = uuid.uuid4().hex
     kayit = dict(id=id, zaman=simdi(), baslik="Şefle sohbet")
@@ -438,6 +515,7 @@ async def durum():
     return dict(
         profil_durumu=profil_durumu,
         taslak_var=bool(pr.get("taslak")),
+        taslak_surumu=(pr.get("taslak") or {}).get("taslak_surumu"),
         dolu_bolumler=dolu,
         eksik_bolumler=eksik,
         tercih_dolu=tercih_dolu,
@@ -494,12 +572,14 @@ async def _bekleyen_uygula(id, karar, s=None):
         raise ValueError("Geçersiz onay kararı")
     path = ROOT / "sohbetler" / id / "mesajlar.jsonl"
     taslak_guncellendi = False
+    taslak_surumu = None
     if karar == "onayla":
         if bekleyen.get("profil"):
             pr = await http(CV + "/profil")
             aktif = pr.get("taslak") or pr.get("profil") or _bos_profil()
             yeni_p, _, _, _ = _profil_birlestir(aktif, bekleyen["profil"], zorla=True)
-            await http(CV + "/taslak", _profil_temizle_kaydetme(yeni_p))
+            kayit = await http(CV + "/taslak", _profil_temizle_kaydetme(yeni_p))
+            taslak_surumu = (kayit.get("taslak") or {}).get("taslak_surumu")
             taslak_guncellendi = True
         if bekleyen.get("tercihler"):
             t = json_oku(ROOT / "tercihler.json") or {}
@@ -511,7 +591,7 @@ async def _bekleyen_uygula(id, karar, s=None):
         ozet = ", ".join(c["etiket"] for c in bekleyen.get("degisiklikler", []))
         metin = f"Onayladığın değişiklikler kaydedildi ({ozet})."
         if taslak_guncellendi:
-            metin += "\nProfil değişiklikleri taslak olarak kaydedildi; Aday profili ekranından kontrol edip onaylayabilirsin."
+            metin += "\nTaslağı aşağıdan tek tıkla onaylayıp CV PDF ve ilan keşfini başlatabilirsin."
     else:
         _mesaj_durum_guncelle(id, bekleyen["id"], "reddedildi")
         bekleyen_yol.unlink(missing_ok=True)
@@ -521,6 +601,8 @@ async def _bekleyen_uygula(id, karar, s=None):
         sonuc.update(saglayici=s["saglayici"], model=s["model"])
     if taslak_guncellendi:
         sonuc["taslak_guncellendi"] = True
+        if taslak_surumu:
+            sonuc["taslak_surumu"] = taslak_surumu
     satir("sohbet-mesaji", path, sonuc)
     return sonuc
 
@@ -530,6 +612,48 @@ async def onay_isle(id, karar):
         raise ValueError()
     async with sira:
         return await _bekleyen_uygula(id, karar)
+
+
+async def onay_ve_devam(id, taslak_surumu=None, hedef="cv_ve_ilan"):
+    """Sohbetten tek tıkla bekleyen taslağı onaylar, gerçek CV PDF'i üretir ve istenirse ilan keşfini başlatır."""
+    if not id.isalnum() or not (ROOT / "sohbetler" / id / "sohbet.json").exists():
+        raise ValueError()
+    if hedef not in ("onayla", "cv", "cv_ve_ilan"):
+        raise ValueError("Geçersiz hedef")
+    async with sira:
+        path = ROOT / "sohbetler" / id / "mesajlar.jsonl"
+        pr = await http(CV + "/profil")
+        taslak = pr.get("taslak")
+        onayli = pr.get("profil")
+        notlar = []
+        if taslak:
+            hedef_surum = taslak_surumu or taslak.get("taslak_surumu")
+            onay_sonuc = await http(CV + "/onayla", {"taslak_surumu": hedef_surum})
+            pr = await http(CV + "/profil")
+            onayli = pr.get("profil")
+            notlar.append(f"Profilin onaylandı (sürüm {onay_sonuc.get('profil_surumu')}).")
+        elif not onayli or onayli.get("durum") != "onayli":
+            raise ValueError("Onaylanacak profil bulunamadı")
+
+        t = json_oku(ROOT / "tercihler.json") or {}
+        cv_pdf = None
+        calistirma = None
+        if hedef in ("cv", "cv_ve_ilan"):
+            cv_pdf = await _genel_cv_uret(onayli, t)
+            notlar.append(f"Genel CV PDF’in hazırlandı ({cv_pdf['sayfa_sayisi']} sayfa). Aşağıdan hemen açabilir veya indirebilirsin.")
+        if hedef == "cv_ve_ilan":
+            t = _varsayilan_kaynaklari_ac(t)
+            run = basla(yurut, {"tur": "kesif-ve-hazirlama"})
+            calistirma = {"id": run["id"], "tur": "kesif-ve-hazirlama"}
+            notlar.append(f"Sana uygun ilanların keşfi ve ilana özel başvuru paketi hazırlığı başlatıldı ({run['id']}). Hazır paketler Onay kutusuna düşecek.")
+
+        sonuc = dict(zaman=simdi(), rol="sef", metin="\n".join(notlar))
+        if cv_pdf:
+            sonuc["cv_pdf"] = cv_pdf
+        if calistirma:
+            sonuc["calistirma"] = calistirma
+        satir("sohbet-mesaji", path, sonuc)
+        return sonuc
 
 
 async def konus(id, soru="", dosyalar=None):
@@ -546,7 +670,6 @@ async def konus(id, soru="", dosyalar=None):
             kullanici_kayit["dosyalar"] = dosya_meta
         satir("sohbet-mesaji", path, kullanici_kayit)
 
-        # Bekleyen çakışma varken kullanıcı doğrudan metinle onay/vazgeç dediyse anında uygula
         bekleyen_yol = ROOT / "sohbetler" / id / "bekleyen.json"
         if not dosya_meta and bekleyen_yol.exists():
             kucuk = re.sub(r"[.!?,]+$", "", soru.replace("İ", "i").replace("I", "ı").lower()).strip()
@@ -565,17 +688,47 @@ async def konus(id, soru="", dosyalar=None):
         dolu_bolum, eksik_bolum = _profil_ozeti(aktif_profil)
         profil_onayli = bool(pr.get("profil") and pr["profil"].get("durum") == "onayli")
         taslak_var = bool(pr.get("taslak"))
+        guncel_taslak_surumu = (pr.get("taslak") or {}).get("taslak_surumu")
 
-        veri = dict(
-            soru=kullanici_metin,
-            dosyalar=dosya_icerik,
-            gecmis=gecmis[-16:],
-            mevcut_profil=aktif_profil,
-            tercihler=t,
-            profil_ozeti=dict(onayli=profil_onayli, taslak_var=taslak_var, dolu=dolu_bolum, eksik=eksik_bolum),
-            bekleyen=sum(p["durum"] == "bekliyor" for p in json_oku(ONAY)),
-        )
-        x = await taban.calistir("sef", s, veri)
+        # 1) GitHub URL'si mesajda/dosyada varsa veya kullanıcı GitHub/proje/CV isterken projeler boşsa otomatik tara
+        metin_havuzu = [kullanici_metin] + [d.get("metin", "") for d in dosya_icerik]
+        url_mesajda = bool(GITHUB_URL_RE.search(kullanici_metin) or any(GITHUB_URL_RE.search(d.get("metin", "")) for d in dosya_icerik))
+        gh_kullanici = _github_kullanici_bul(metin_havuzu, aktif_profil)
+        github_verisi = None
+        if gh_kullanici and (
+            url_mesajda
+            or (GITHUB_IPUCU_RE.search(kullanici_metin) and (not (aktif_profil.get("projeler") or []) or "github" in kullanici_metin.lower()))
+        ):
+            github_verisi = await _github_cek(gh_kullanici)
+
+        def veri_olustur(gh_bilgi):
+            v = dict(
+                soru=kullanici_metin,
+                dosyalar=dosya_icerik,
+                gecmis=gecmis[-16:],
+                mevcut_profil=aktif_profil,
+                tercihler=t,
+                profil_ozeti=dict(onayli=profil_onayli, taslak_var=taslak_var, dolu=dolu_bolum, eksik=eksik_bolum),
+                bekleyen=sum(p["durum"] == "bekliyor" for p in json_oku(ONAY)),
+            )
+            if gh_bilgi:
+                v["github_depolari"] = gh_bilgi
+            return v
+
+        x = await taban.calistir("sef", s, veri_olustur(github_verisi))
+        eylemler = list(dict.fromkeys(e for e in (x.get("eylemler") or []) if isinstance(e, str)))
+
+        # Şef dinamik olarak GitHub taraması istediyse ve henüz taranmadıysa 2. iç turda tarayıp Şefe ver
+        if "github_tara" in eylemler and github_verisi is None:
+            aday_gh = gh_kullanici or _github_kullanici_bul(
+                [json.dumps(x.get("profil") or {}, ensure_ascii=False)], aktif_profil
+            )
+            if aday_gh:
+                github_verisi = await _github_cek(aday_gh)
+                if github_verisi:
+                    x = await taban.calistir("sef", s, veri_olustur(github_verisi))
+                    eylemler = list(dict.fromkeys(e for e in (x.get("eylemler") or []) if isinstance(e, str)))
+
         tur, metin = x.get("tur", "bilgi"), x.get("yanit", "")
         if not isinstance(metin, str) or not metin.strip():
             raise ValueError()
@@ -591,9 +744,11 @@ async def konus(id, soru="", dosyalar=None):
         if profil_yama:
             yeni_p, p_oto, p_cakisan, bekleyen_profil = _profil_birlestir(aktif_profil, profil_yama, zorla=False)
             if p_oto:
-                await http(CV + "/taslak", _profil_temizle_kaydetme(yeni_p))
+                kayit_sonuc = await http(CV + "/taslak", _profil_temizle_kaydetme(yeni_p))
+                guncel_taslak_surumu = (kayit_sonuc.get("taslak") or {}).get("taslak_surumu") or guncel_taslak_surumu
                 aktif_profil = yeni_p
                 taslak_guncellendi = True
+                taslak_var = True
                 oto_kaydedilen.extend(p_oto)
             cakisanlar.extend(p_cakisan)
 
@@ -607,13 +762,14 @@ async def konus(id, soru="", dosyalar=None):
             cakisanlar.extend(t_cakisan)
 
         ek_notlar = []
+        if github_verisi and github_verisi.get("depolar"):
+            ek_notlar.append(f"GitHub tarandı: @{github_verisi['kullanici']} hesabında {len(github_verisi['depolar'])} özgün açık depo incelendi.")
         if oto_kaydedilen:
             ek_notlar.append("Otomatik doldurulup kaydedilenler: " + ", ".join(oto_kaydedilen[:12]) + ("..." if len(oto_kaydedilen) > 12 else ""))
             if taslak_guncellendi:
                 _, yeni_eksik = _profil_ozeti(aktif_profil)
                 if yeni_eksik:
                     ek_notlar.append("Boş kalan (isteğe bağlı) bölümler: " + ", ".join(yeni_eksik))
-                ek_notlar.append("Profil bilgileri taslak olarak kaydedildi; Aday profili ekranından inceleyip onaylayabilirsin.")
 
         bekleyen_kayit = None
         if cakisanlar:
@@ -623,36 +779,66 @@ async def konus(id, soru="", dosyalar=None):
             not_ekle("aday-tercihleri", "çelişki · " + kullanici_metin)
             ek_notlar.append("Önceden kayıtlı bazı bilgilerle çelişen değişiklikler bulundu. Aşağıdan onaylarsan güncellenecek, vazgeçersen mevcut hâli korunacak.")
 
+        # Dinamik eylemleri (genel_cv, ilan_kesfi, analiz) yürüt
+        istenen_akis = x.get("akis") if tur == "calistir" else None
+        if istenen_akis == "kesif-ve-hazirlama" and "ilan_kesfi" not in eylemler:
+            eylemler.append("ilan_kesfi")
+        elif istenen_akis == "analiz" and "analiz" not in eylemler:
+            eylemler.append("analiz")
+
+        cv_pdf = None
+        calistirma = None
+        onay_hazir = profil_onayli and not taslak_guncellendi and not taslak_var
+
+        if "genel_cv" in eylemler:
+            if onay_hazir:
+                cv_pdf = await _genel_cv_uret(pr["profil"], t, x.get("cv_ozet"))
+                ek_notlar.append(f"Gerçek CV PDF’in derlendi ({cv_pdf['sayfa_sayisi']} sayfa). Aşağıdan hemen açabilir veya indirebilirsin.")
+            elif guncel_taslak_surumu:
+                ek_notlar.append("Yeni profil taslağını aşağıdan tek tıkla onayladığın anda CV PDF’ini derleyeceğim.")
+            else:
+                ek_notlar.append("CV PDF’i üretebilmem için önce temel bilgilerini veya bir CV belgesi paylaşman yeterli.")
+
+        if "ilan_kesfi" in eylemler:
+            if onay_hazir:
+                t = _varsayilan_kaynaklari_ac(t)
+                run = basla(yurut, {"tur": "kesif-ve-hazirlama"})
+                calistirma = {"id": run["id"], "tur": "kesif-ve-hazirlama"}
+                ek_notlar.append(f"İlan keşfi ve başvuru paketi hazırlığı başlatıldı ({run['id']}).")
+            elif guncel_taslak_surumu:
+                ek_notlar.append("Aşağıdaki tek tık düğmesiyle taslağı onaylayıp CV PDF + ilan aramasını hemen başlatabilirsin.")
+            else:
+                _, eksik_son = _profil_ozeti(aktif_profil)
+                eksik_yazi = ", ".join(eksik_son) if eksik_son else "Kişisel bilgiler, Eğitim, Beceriler"
+                ek_notlar.append(
+                    "İlan keşfine başlamadan önce onaylı bir profiline ihtiyacım var. "
+                    "Buraya CV’ni/belgelerini yükleyebilir ya da kısaca kendini ve becerilerini yazabilirsin "
+                    f"(boş bölümler: {eksik_yazi})."
+                )
+
+        if "analiz" in eylemler and not calistirma:
+            run = basla(yurut, {"tur": "analiz"})
+            calistirma = {"id": run["id"], "tur": "analiz"}
+            ek_notlar.append(f"Başvuru analizi başlatıldı ({run['id']}).")
+
         if tur == "ekip":
             not_ekle("ekip-talepleri", kullanici_metin)
         elif tur == "belirsiz":
             not_ekle("hedefler", "doğrulanmamış · " + kullanici_metin)
-        elif tur == "calistir" and x.get("akis") in ("kesif-ve-hazirlama", "analiz"):
-            if x["akis"] == "kesif-ve-hazirlama" and not profil_onayli:
-                dolu_son, eksik_son = _profil_ozeti(aktif_profil)
-                if taslak_var or taslak_guncellendi or dolu_son:
-                    taslak_guncellendi = True
-                    ek_notlar.append(
-                        "İlan keşfine başlamak için önce Aday profili ekranından bekleyen profil taslağını onaylaman gerekiyor. "
-                        "Onayladıktan sonra bana tekrar 'staj/ilan bul' demen yeterli."
-                    )
-                else:
-                    eksik_yazi = ", ".join(eksik_son) if eksik_son else "Kişisel bilgiler, Eğitim, Beceriler"
-                    ek_notlar.append(
-                        "İlan keşfine başlamadan önce onaylı bir profiline ihtiyacım var. "
-                        "Buraya CV’ni/belgelerini yükleyebilir ya da kısaca kendini, bölümünü ve becerilerini yazabilirsin; "
-                        f"taslağı hemen hazırlayayım (şu an boş bölümler: {eksik_yazi})."
-                    )
-            else:
-                metin += " " + basla(yurut, {"tur": x["akis"]})["id"]
 
         if ek_notlar:
             metin = metin.rstrip() + "\n\n" + "\n".join(ek_notlar)
 
         sonuc = dict(zaman=simdi(), rol="sef", metin=metin, saglayici=s["saglayici"], model=s["model"])
-        if taslak_guncellendi:
+        if taslak_guncellendi or (guncel_taslak_surumu and ("genel_cv" in eylemler or "ilan_kesfi" in eylemler)):
             sonuc["taslak_guncellendi"] = True
+            if guncel_taslak_surumu:
+                sonuc["taslak_surumu"] = guncel_taslak_surumu
         if bekleyen_kayit:
             sonuc["bekleyen_degisiklik"] = bekleyen_kayit
+        if cv_pdf:
+            sonuc["cv_pdf"] = cv_pdf
+        if calistirma:
+            sonuc["calistirma"] = calistirma
         satir("sohbet-mesaji", path, sonuc)
         return sonuc
