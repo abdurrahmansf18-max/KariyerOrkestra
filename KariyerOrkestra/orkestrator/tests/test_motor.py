@@ -98,13 +98,16 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
         json_yaz(kok / "tercihler.json", {})
         json_yaz(kok / "onay-listesi.json", [])
 
-        depo = {"profil": None, "taslak": None}
+        depo = {"profil": None, "taslak": None, "fotograf": False}
         sha = "b" * 64
         async def sahte_http(url, data=None, raw=False):
             if url.endswith("/profil"):
                 return depo
             if url.endswith("/metin"):
                 return {"metin": base64.b64decode(data["veri"]).decode()}
+            if url.endswith("/fotograf"):
+                depo["fotograf"] = True
+                return {"var": True, "boyut": 12}
             if url.endswith("/github"):
                 return {"kullanici": data["kullanici"], "depolar": [{"name": "demo-app", "html_url": "https://github.com/u/demo-app", "description": "FastAPI demo", "fork": False, "archived": False}]}
             if url.endswith("/taslak"):
@@ -127,6 +130,11 @@ class MotorTest(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(r1.get("taslak_guncellendi"))
             self.assertEqual(depo["taslak"]["kisisel"]["sehir"], "İstanbul")
             self.assertEqual(depo["taslak"]["beceriler"][0]["ad"], "Python")
+
+            # Sohbete görsel yükleyince profil fotoğrafı olarak kaydedilir
+            r_foto = await sohbet.konus(c["id"], "", [{"ad": "foto.png", "veri": base64.b64encode(b"\x89PNG").decode()}])
+            self.assertTrue(depo["fotograf"])
+            self.assertIn("Profil fotoğrafın kaydedildi", r_foto["metin"])
 
             # GitHub linki verilince otomatik depoları çeker ve C / C++ / C# çakışmaz!
             r_gh = await sohbet.konus(c["id"], "https://github.com/testuser projelerime bak")

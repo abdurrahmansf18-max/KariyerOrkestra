@@ -11,6 +11,7 @@ from . import belgeler, github, profil
 from .depo import Depo
 
 depo = Depo(os.getenv("VERI", "/veri"))
+GORSEL_UZANTI = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def _sayfa_sayisi(pdf: bytes) -> int:
@@ -18,14 +19,45 @@ def _sayfa_sayisi(pdf: bytes) -> int:
         return len(doc)
 
 
-def _derle_ve_kaydet(d, p, icerik, sablon):
+def fotograf_kaydet(d, veri):
+    ad = str(veri.get("ad") or "")
+    ext = Path(ad).suffix.lower()
+    if ext not in GORSEL_UZANTI:
+        raise ValueError("Desteklenen görsel biçimleri: JPG, PNG, WebP")
+    raw = base64.b64decode(veri["veri"], validate=True)
+    if not raw or len(raw) > 10 * 1024 * 1024:
+        raise ValueError("Görsel 10 MB sınırını aşıyor")
+    tip = "jpeg" if ext == ".jpg" else ext.lstrip(".")
+    with pymupdf.open(stream=raw, filetype=tip) as doc:
+        if len(doc) < 1:
+            raise ValueError("Geçersiz görsel")
+        sayfa = doc[0]
+        en_uzun = max(sayfa.rect.width, sayfa.rect.height, 1.0)
+        olcek = min(1.0, 600.0 / en_uzun)
+        pix = sayfa.get_pixmap(matrix=pymupdf.Matrix(olcek, olcek), colorspace=pymupdf.csRGB, alpha=False)
+        png = pix.tobytes("png")
+    d.fotograf_yolu.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=d.fotograf_yolu.parent, delete=False) as f:
+        f.write(png)
+    os.replace(f.name, d.fotograf_yolu)
+    return {"var": True, "boyut": len(png)}
+
+
+def fotograf_sil(d):
+    d.fotograf_yolu.unlink(missing_ok=True)
+    return {"var": False}
+
+
+def _derle_ve_kaydet(d, p, icerik, sablon, fotograf_goster=True):
     if sablon not in ("moderncv", "sade"):
         raise ValueError()
     if any(s["onem"] == "kritik" for s in belgeler.icerik_denetle(p, icerik)):
         raise ValueError()
+    foto = d.fotograf_yolu if (fotograf_goster and d.fotograf_yolu.is_file()) else None
+    tek_dosyalar = {belgeler.FOTOGRAF_DERLEME_ADI: foto} if foto else None
     dizin = Path(str(belgeler.PAKET_SABLONLARI)) / sablon
-    tex = belgeler._render(dizin, "cv.tex.j2", belgeler.baglam(p, icerik))
-    pdf = belgeler.derle(tex, "pdflatex", dizin)
+    tex = belgeler._render(dizin, "cv.tex.j2", belgeler.baglam(p, icerik, fotograf=foto))
+    pdf = belgeler.derle(tex, "pdflatex", dizin, tek_dosyalar=tek_dosyalar)
     imza = sha256_bayt(pdf)
     klasor = d.kok / "belgeler"
     klasor.mkdir(exist_ok=True)
@@ -73,7 +105,7 @@ def derle(d, veri):
             icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
     if kalan:
         raise ValueError()
-    return _derle_ve_kaydet(d, p, icerik, sablon)
+    return _derle_ve_kaydet(d, p, icerik, sablon, fotograf_goster=veri.get("fotograf_goster", True))
 
 
 def genel_cv(d, veri):
@@ -99,7 +131,7 @@ def genel_cv(d, veri):
                 ogeler.append(dict(profil_id=kayit["id"], maddeler=maddeler))
         if ogeler:
             icerik["bolumler"].append(dict(tur=tur, ogeler=ogeler))
-    return _derle_ve_kaydet(d, p, icerik, sablon)
+    return _derle_ve_kaydet(d, p, icerik, sablon, fotograf_goster=veri.get("fotograf_goster", True))
 
 
 def oku(d, ad):
@@ -114,7 +146,13 @@ def oku(d, ad):
 def islem(method, path, data):
     if method == "GET":
         if path == "/profil":
-            return {"profil": json_oku(depo.profil_yolu), "taslak": json_oku(depo.taslak_yolu)}
+            return {
+                "profil": json_oku(depo.profil_yolu),
+                "taslak": json_oku(depo.taslak_yolu),
+                "fotograf": depo.fotograf_yolu.is_file(),
+            }
+        if path == "/fotograf":
+            return depo.fotograf_yolu.read_bytes() if depo.fotograf_yolu.is_file() else None
         if path.startswith("/pdf/"):
             return oku(depo, path[5:])
         return
@@ -137,6 +175,10 @@ def islem(method, path, data):
             return islem("GET", "/profil", {})
         if path == "/onayla":
             return profil.profil_onayla(depo, data["taslak_surumu"])
+        if path == "/fotograf":
+            return fotograf_kaydet(depo, data)
+        if path == "/fotograf/sil":
+            return fotograf_sil(depo)
         if path == "/derle":
             return derle(depo, data)
         if path == "/genel-cv":

@@ -156,7 +156,8 @@ class Motor:
 
         def istek(i_ids, i_ozet, i_maddeler):
             req = dict(kayitlar=i_ids, profil_surumu=p["profil_surumu"],
-                       sablon=self.t.get("sablon") or "sade", dil=dil_kod)
+                       sablon=self.t.get("sablon") or "sade", dil=dil_kod,
+                       fotograf_goster=self.t.get("fotograf_goster", True))
             if i_ozet:
                 req["ozet"] = i_ozet
             if i_maddeler:

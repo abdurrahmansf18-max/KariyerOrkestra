@@ -1,7 +1,7 @@
 "use client"
-import {useEffect,useState} from "react"
+import {useEffect,useRef,useState} from "react"
 import Link from "next/link"
-import {Plus,Save,Check,MessagesSquare,ArrowRight,FileDown} from "lucide-react"
+import {Plus,Save,Check,MessagesSquare,ArrowRight,FileDown,Camera,Trash2,UserRound} from "lucide-react"
 import {Title,Data,api,Select,HelpTip,useAction} from "../ui"
 
 const sections:Record<string,[string,string,string]>={
@@ -88,7 +88,8 @@ function clean(x:any):any{
 }
 
 export default function Page(){
- const [pref,tab]=useState(false),[p,set]=useState<Data>({kisisel:{}}),[t,setT]=useState<Data>({}),[v,version]=useState(0),[approved,setApproved]=useState(false),[ready,load]=useState(false)
+ const [pref,tab]=useState(false),[p,set]=useState<Data>({kisisel:{}}),[t,setT]=useState<Data>({}),[v,version]=useState(0),[approved,setApproved]=useState(false),[hasPhoto,setHasPhoto]=useState(false),[photoTick,setPhotoTick]=useState(0),[ready,load]=useState(false)
+ const photoRef=useRef<HTMLInputElement>(null)
  const {run,busy,notice}=useAction()
 
  async function refresh(){
@@ -96,8 +97,29 @@ export default function Page(){
   set(r.taslak||r.profil||{kisisel:{}})
   version(r.taslak?.taslak_surumu||0)
   setApproved(r.profil?.durum==="onayli")
+  setHasPhoto(!!r.fotograf)
+  setPhotoTick(Date.now())
   setT(a||{})
   load(true)
+ }
+
+ async function uploadPhoto(file?:File){
+  if(!file)return
+  if(file.size>10*1024*1024) throw Error("Fotoğraf en fazla 10 MB olabilir.")
+  const veri=await new Promise<string>((yes,no)=>{const r=new FileReader();r.onload=()=>yes(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(file)})
+  await api("profil/fotograf",{ad:file.name,veri})
+  setHasPhoto(true);setPhotoTick(Date.now())
+ }
+
+ async function removePhoto(){
+  await api("profil/fotograf-sil",{})
+  setHasPhoto(false)
+ }
+
+ async function togglePhotoInCv(val:boolean){
+  const next={...clean(t),fotograf_goster:val}
+  delete next.diger_sehirler;delete next.asistan;delete next.csv
+  setT(await api("tercihler",next))
  }
  useEffect(()=>{run(refresh)},[])
 
@@ -162,6 +184,13 @@ export default function Page(){
   <section>
    <h2>Hariç tutma ve CV ayarı</h2>
    {fields("firmalar sektorler cv_dili sablon",t,"pref")}
+   <div className="mt-3">
+    <label className="row check-row">
+     <input type="checkbox" checked={t.fotograf_goster!==false} onChange={e=>setT({...t,fotograf_goster:e.target.checked})}/>
+     <span>CV PDF’inde profil fotoğrafını göster</span>
+     <HelpTip tip="Kapalıysa yüklü fotoğrafın olsa bile CV’ler fotoğrafsız (ATS dostu) üretilir."/>
+    </label>
+   </div>
   </section>
   <section>
    <h2>İlan kaynakları</h2>
@@ -196,6 +225,23 @@ export default function Page(){
 
   <section>
    <div className="row spread"><h2>Kişisel bilgiler</h2><small>İsteğe bağlı</small></div>
+   <div className="photo-bar">
+    <div className="photo-box">
+     {hasPhoto?<img src={"/api/profil/fotograf?t="+photoTick} alt="Profil fotoğrafı"/>:<UserRound size={28}/>}
+    </div>
+    <div className="photo-meta">
+     <span className="field-label">Profil fotoğrafı<HelpTip tip="İsteğe bağlıdır (JPG, PNG, WebP · maks. 10 MB). Aşağıdaki kutudan CV PDF’inde görünüp görünmeyeceğini açıp kapatabilirsin."/></span>
+     <div className="row mt-2">
+      <input ref={photoRef} type="file" accept=".jpg,.jpeg,.png,.webp" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)run(()=>uploadPhoto(f),"Profil fotoğrafı kaydedildi.")}}/>
+      <button type="button" disabled={busy} onClick={()=>photoRef.current?.click()}><Camera size={15}/>{hasPhoto?"Fotoğrafı değiştir":"Fotoğraf yükle"}</button>
+      {hasPhoto&&<button type="button" className="danger" disabled={busy} onClick={()=>run(removePhoto,"Fotoğraf kaldırıldı.")}><Trash2 size={15}/>Kaldır</button>}
+     </div>
+     {hasPhoto&&<label className="row check-row mt-2">
+      <input type="checkbox" disabled={busy} checked={t.fotograf_goster!==false} onChange={e=>run(()=>togglePhotoInCv(e.target.checked),e.target.checked?"CV’de fotoğraf gösterilecek.":"CV’ler fotoğrafsız hazırlanacak.")}/>
+      <span>CV PDF’inde fotoğrafı göster</span>
+     </label>}
+    </div>
+   </div>
    {fields("ad_soyad eposta telefon sehir ulke",k)}
    {fields("github linkedin web",k.baglantilar??={})}
   </section>

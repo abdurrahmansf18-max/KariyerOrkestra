@@ -13,7 +13,8 @@ from .olaylar import satir
 from .kuyruk import sira, basla
 from .yurutucu import yurut, http, CV
 
-IZINLI_UZANTI = {".pdf", ".docx", ".txt", ".md", ".json", ".csv"}
+IZINLI_UZANTI = {".pdf", ".docx", ".txt", ".md", ".json", ".csv", ".jpg", ".jpeg", ".png", ".webp"}
+GORSEL_UZANTI = {".jpg", ".jpeg", ".png", ".webp"}
 MAKS_DOSYA = 5
 MAKS_DOSYA_BAYT = 10 * 1024 * 1024
 MAKS_TOPLAM_BAYT = 25 * 1024 * 1024
@@ -62,6 +63,7 @@ TERCIH_AD = {
     "sehirler": "Şehirler", "calisma": "Çalışma şekli", "roller": "Hedef roller",
     "istenmeyen": "İstenmeyen alanlar", "firmalar": "Hariç firmalar",
     "sektorler": "Hariç sektörler", "cv_dili": "CV dili", "sablon": "CV şablonu",
+    "fotograf_goster": "CV'de profil fotoğrafı",
     "panolar": "Şirket kariyer panoları", "jobspy": "JobSpy (LinkedIn & Indeed)",
     "remotive": "Remotive", "apify": "Apify yedek kaynak", "apify_aktorler": "Apify aktörleri",
 }
@@ -264,7 +266,7 @@ def _tercih_yamasi_temizle(gelen):
                 v = int(v)
             except (TypeError, ValueError):
                 continue
-        elif k in ("jobspy", "remotive", "apify"):
+        elif k in ("jobspy", "remotive", "apify", "fotograf_goster"):
             if not isinstance(v, bool):
                 continue
         if not list(SEMA["tercihler"].iter_errors({k: v})):
@@ -466,7 +468,7 @@ def _onayli_kimlikler(p):
 async def _genel_cv_uret(onayli_profil, t, ham_ozet=None):
     sablon = t.get("sablon") if t.get("sablon") in ("sade", "moderncv") else "sade"
     dil = "en" if t.get("cv_dili") == "ingilizce" else "tr"
-    req = {"sablon": sablon, "dil": dil}
+    req = {"sablon": sablon, "dil": dil, "fotograf_goster": t.get("fotograf_goster", True)}
     if isinstance(ham_ozet, dict) and str(ham_ozet.get("metin") or "").strip():
         gecerli = _onayli_kimlikler(onayli_profil)
         kaynaklar = [k for k in (ham_ozet.get("kaynaklar") or []) if k in gecerli]
@@ -545,6 +547,10 @@ async def _dosyalari_cikar(dosyalar):
         if toplam_bayt > MAKS_TOPLAM_BAYT:
             raise ValueError("Toplam dosya boyutu 25 MB sınırını aşıyor")
         meta.append({"ad": ad, "boyut": len(ham)})
+        if ext in GORSEL_UZANTI:
+            await http(CV + "/fotograf", {"ad": ad, "veri": d["veri"]})
+            icerikler.append({"ad": ad, "tur": "profil_fotografi", "kaydedildi": True, "metin": ""})
+            continue
         cikan = await http(CV + "/metin", {"ad": ad, "veri": d["veri"]})
         metin = (cikan.get("metin") or "").strip()
         kisaltildi = False
@@ -762,6 +768,8 @@ async def konus(id, soru="", dosyalar=None):
             cakisanlar.extend(t_cakisan)
 
         ek_notlar = []
+        if any(d.get("tur") == "profil_fotografi" for d in dosya_icerik):
+            ek_notlar.append("Profil fotoğrafın kaydedildi; CV PDF’inde görünecek (istersen Profilim ekranından veya 'fotoğrafsız CV olsun' diyerek kapatabilirsin).")
         if github_verisi and github_verisi.get("depolar"):
             ek_notlar.append(f"GitHub tarandı: @{github_verisi['kullanici']} hesabında {len(github_verisi['depolar'])} özgün açık depo incelendi.")
         if oto_kaydedilen:

@@ -8,6 +8,7 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \input{glyphtounicode}
 \pdfgentounicode=1
 \hypersetup{pdftitle={\VAR{kisi.ad_soyad|latex} CV}, pdfauthor={\VAR{kisi.ad_soyad|latex}}}
@@ -18,7 +19,14 @@
 \setlist[itemize]{leftmargin=1.2em,itemsep=0.15ex,topsep=0.3ex,parsep=0pt}
 \newcommand{\oge}[4]{\textbf{#1}\hfill #3\par\textit{#2}\hfill\textit{#4}\par}
 \begin{document}
-\BLOCK{ if kisi.ad_soyad or kisi.iletisim }
+\BLOCK{ if kisi.fotograf }
+\noindent\begin{minipage}[c]{0.76\textwidth}
+\BLOCK{ if kisi.ad_soyad }  {\LARGE\bfseries \VAR{kisi.ad_soyad|latex}}\par\vspace{0.6ex}
+\BLOCK{ endif }\BLOCK{ if kisi.iletisim }  \small \BLOCK{ for x in kisi.iletisim }\mbox{\VAR{x|latex}}\BLOCK{ if not loop.last }\discretionary{}{}{\hbox{\kern0.5em\textbar\kern0.5em}}\BLOCK{ endif }\BLOCK{ endfor }
+\BLOCK{ endif }\end{minipage}\hfill\begin{minipage}[c]{0.21\textwidth}\raggedleft
+  \fboxsep=1pt\fbox{\includegraphics[width=2.3cm,height=2.8cm,keepaspectratio]{\VAR{kisi.fotograf}}}
+\end{minipage}\par\vspace{0.8ex}
+\BLOCK{ elif kisi.ad_soyad or kisi.iletisim }
 \begin{center}
 \BLOCK{ if kisi.ad_soyad }  {\LARGE\bfseries \VAR{kisi.ad_soyad|latex}}\par\vspace{0.6ex}
 \BLOCK{ endif }\BLOCK{ if kisi.iletisim }  %% Ayırıcı yalnızca satır kırılmazsa basılır (C23: satır sonunda sarkan "|"); öğeler bölünmez.

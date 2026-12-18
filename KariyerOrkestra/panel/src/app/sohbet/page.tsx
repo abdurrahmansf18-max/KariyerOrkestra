@@ -4,7 +4,7 @@ import Link from "next/link"
 import {Paperclip,X,Send,Check,Ban,FileText,ArrowRight,Sparkles,FileDown,Radio,Rocket} from "lucide-react"
 import {api,Title,Data,time,useAction} from "../ui"
 
-const IZINLI=[".pdf",".docx",".txt",".md",".json",".csv"]
+const IZINLI=[".pdf",".docx",".txt",".md",".json",".csv",".jpg",".jpeg",".png",".webp"]
 const MAKS_DOSYA=5
 const MAKS_DOSYA_BAYT=10*1024*1024
 const MAKS_TOPLAM_BAYT=25*1024*1024
@@ -52,7 +52,7 @@ export default function Chat(){
   const next=[...files]
   for(const f of Array.from(incoming)){
    const ext="."+(f.name.split(".").pop()||"").toLowerCase()
-   if(!IZINLI.includes(ext)){setFileErr(`Desteklenmeyen dosya türü: ${f.name} (İzinli: PDF, DOCX, TXT, MD, JSON, CSV)`);continue}
+   if(!IZINLI.includes(ext)){setFileErr(`Desteklenmeyen dosya türü: ${f.name} (İzinli: PDF, DOCX, TXT, MD, JSON, CSV, JPG, PNG, WebP)`);continue}
    if(f.size>MAKS_DOSYA_BAYT){setFileErr(`${f.name} dosyası 10 MB sınırını aşıyor.`);continue}
    if(next.length>=MAKS_DOSYA){setFileErr(`Tek mesajda en fazla ${MAKS_DOSYA} dosya ekleyebilirsin.`);break}
    const total=next.reduce((sum,x)=>sum+x.size,0)+f.size
@@ -107,7 +107,7 @@ export default function Chat(){
  <section className="min-h-[42vh]">
   {!rows.length&&<div className="welcome-box">
    <div className="row"><Sparkles size={18}/><strong>Elindekileri buraya bırak, gerisini Şef yönetsin</strong></div>
-   <p className="mt-2">CV’ni, belgelerini <strong>(PDF, DOCX, TXT, MD, JSON, CSV · en fazla 5 dosya, 10 MB)</strong> ve <strong>GitHub bağlantını</strong> paylaş; depolarını otomatik inceleyip profil taslağını, tercihlerini, gerçek <strong>CV PDF</strong>’ini ve <strong>ilan aramasını</strong> birlikte başlatalım.</p>
+   <p className="mt-2">CV’ni, belgelerini, <strong>profil fotoğrafını (JPG, PNG, WebP)</strong> ve <strong>GitHub bağlantını</strong> paylaş <strong>(en fazla 5 dosya, 10 MB)</strong>; depolarını otomatik inceleyip profil taslağını, tercihlerini, gerçek <strong>CV PDF</strong>’ini ve <strong>ilan aramasını</strong> birlikte başlatalım.</p>
    {durum&&durum.eksik_bolumler?.length>0&&<p className="mt-2"><strong>Şu an boş olan (isteğe bağlı) profil bölümleri:</strong> {durum.eksik_bolumler.join(", ")}.</p>}
    <div className="row mt-4">
     <button type="button" onClick={()=>inputRef.current?.click()}><Paperclip size={15}/>CV veya belge yükle</button>

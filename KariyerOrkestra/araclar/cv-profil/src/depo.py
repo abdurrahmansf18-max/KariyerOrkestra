@@ -6,6 +6,7 @@ class Depo:
         self.kok = Path(kok)
         self.profil_yolu = self.kok / 'profil/profil.json'
         self.taslak_yolu = self.kok / 'profil/taslak.json'
+        self.fotograf_yolu = self.kok / 'profil/fotograf.png'
 
     def goreli(self, yol):
         return yol.resolve().relative_to(self.kok.resolve()).as_posix()

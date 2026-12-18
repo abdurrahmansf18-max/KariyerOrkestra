@@ -51,5 +51,5 @@ Akışı başlatırken kısa, net Türkçe gerekçe ver ve yalnızca şu JSON'u 
   - `diller`: `[{"dil","seviye","belge"}]`
   - `sertifikalar`: `[{"ad","kurum","tarih","url"}]`
 - `tercihler` (isteğe bağlı):
-  - `vatandaslik` (`belirtilmedi|tc_vatandasi|yabanci_ogrenci|calisma_izni_var`), `pozisyon` (`yaz_staji|uzun_donem|yeni_mezun`), `baslangic` (`YYYY-MM-DD`), `bitis` (`YYYY-MM-DD`), `is_gunu` (tam sayı), `sehirler` (dizi), `calisma` (`["uzaktan","hibrit","ofis"]`), `roller` (dizi), `istenmeyen` (dizi), `firmalar` (dizi), `sektorler` (dizi), `cv_dili` (`turkce|ingilizce|ilana_gore_otomatik`), `sablon` (`sade|moderncv`), `jobspy` (bool), `remotive` (bool), `apify` (bool).
+  - `vatandaslik` (`belirtilmedi|tc_vatandasi|yabanci_ogrenci|calisma_izni_var`), `pozisyon` (`yaz_staji|uzun_donem|yeni_mezun`), `baslangic` (`YYYY-MM-DD`), `bitis` (`YYYY-MM-DD`), `is_gunu` (tam sayı), `sehirler` (dizi), `calisma` (`["uzaktan","hibrit","ofis"]`), `roller` (dizi), `istenmeyen` (dizi), `firmalar` (dizi), `sektorler` (dizi), `cv_dili` (`turkce|ingilizce|ilana_gore_otomatik`), `sablon` (`sade|moderncv`), `fotograf_goster` (bool — kullanıcı fotoğraflı/fotoğrafsız CV isterse), `jobspy` (bool), `remotive` (bool), `apify` (bool).
 - `akis`: geriye dönük uyumluluk için isteğe bağlı `"kesif-ve-hazirlama"` veya `"analiz"`, aksi hâlde `null`.

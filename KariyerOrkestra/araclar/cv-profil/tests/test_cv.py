@@ -97,6 +97,23 @@ class Profil(unittest.TestCase):
         self.assertEqual(genel["sayfa_sayisi"], 1)
         self.assertTrue(app.oku(self.d, genel["pdf"]).startswith(b"%PDF"))
 
+    def test_profil_fotografi(self):
+        import pymupdf
+        self.onay()
+        pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 120, 160), False)
+        pix.set_rect(pix.irect, (20, 120, 100))
+        kayit = app.islem("POST", "/fotograf", {"ad": "vesikalik.png", "veri": base64.b64encode(pix.tobytes("png")).decode()})
+        self.assertTrue(kayit["var"])
+        self.assertTrue(app.islem("GET", "/profil", {})["fotograf"])
+        self.assertTrue(app.islem("GET", "/fotograf", {}).startswith(b"\x89PNG"))
+        for sablon in ("sade", "moderncv"):
+            out_var = app.islem("POST", "/genel-cv", {"sablon": sablon, "dil": "tr", "fotograf_goster": True})
+            out_yok = app.islem("POST", "/genel-cv", {"sablon": sablon, "dil": "tr", "fotograf_goster": False})
+            self.assertNotEqual(out_var["sha256"], out_yok["sha256"])
+            self.assertTrue(app.oku(self.d, out_var["pdf"]).startswith(b"%PDF"))
+        self.assertFalse(app.islem("POST", "/fotograf/sil", {})["var"])
+        self.assertIsNone(app.islem("GET", "/fotograf", {}))
+
     def test_baglanti(self):
         import pymupdf
         import docx

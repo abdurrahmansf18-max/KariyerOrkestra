@@ -121,12 +121,33 @@ async def genel_cv(sablon:str="", dil:str=""):
     t = json_oku(h.ROOT/"tercihler.json") or {}
     s = sablon if sablon in ("sade", "moderncv") else (t.get("sablon") or "sade")
     d = dil if dil in ("tr", "en") else ("en" if t.get("cv_dili") == "ingilizce" else "tr")
-    doc = await http(CV+"/genel-cv", {"sablon": s, "dil": d})
+    doc = await http(CV+"/genel-cv", {"sablon": s, "dil": d, "fotograf_goster": t.get("fotograf_goster", True)})
     raw = await http(CV+"/pdf/"+doc["pdf"], raw=True)
     if sha256_bayt(raw) != doc["sha256"]:
         raise ValueError()
     return Response(raw, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="genel-cv-{d}.pdf"'})
+
+
+@app.get("/profil/fotograf")
+async def profil_fotograf_oku():
+    try:
+        raw = await http(CV+"/fotograf", raw=True)
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 404:
+            raise HTTPException(404)
+        raise
+    return Response(raw, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/profil/fotograf")
+async def profil_fotograf_kaydet(data:dict):
+    return await http(CV+"/fotograf", data)
+
+
+@app.post("/profil/fotograf-sil")
+async def profil_fotograf_sil(data:dict):
+    return await http(CV+"/fotograf/sil", data or {})
 
 
 @app.get("/profil/cv/{imza}")
